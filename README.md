@@ -42,6 +42,20 @@ npm run dev
 6. Open a new tab — Tabnest should replace the default New Tab page.
 7. Use the bottom-left image button to upload a background.
 
+## GitHub Pages (web demo)
+
+This is still a Chrome extension. Pages hosts a **browser demo** of the UI (localStorage; not an installable extension).
+
+```bash
+npm run build:pages
+```
+
+Deploy is automatic via `.github/workflows/deploy-pages.yml` on push to `main`.
+
+Live URL (after first successful deploy):
+
+https://Msiddhesh008.github.io/Tabnest/
+
 ## Architecture
 
 ```
