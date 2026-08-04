@@ -7,5 +7,5 @@ interface GlassPanelProps extends HTMLAttributes<HTMLDivElement> {
 
 /** Shared liquid-glass surface used by boards and overlays. */
 export function GlassPanel({ as: Comp = 'div', className, ...props }: GlassPanelProps) {
-  return <Comp className={cn('glass-panel rounded-2xl', className)} {...props} />
+  return <Comp className={cn('glass-panel rounded-2xl backdrop-blur-md', className)} {...props} />
 }
