@@ -47,12 +47,12 @@ npm run dev
 This is still a Chrome extension. Pages hosts a **browser demo** of the UI (localStorage; not an installable extension).
 
 ```bash
-npm run build:pages
+npm run deploy:pages
 ```
 
-Deploy is automatic via `.github/workflows/deploy-pages.yml` on push to `main`.
+This builds with `build:pages` and force-pushes `dist/` to the `gh-pages` branch.
 
-Live URL (after first successful deploy):
+Live URL:
 
 https://Msiddhesh008.github.io/Tabnest/
 

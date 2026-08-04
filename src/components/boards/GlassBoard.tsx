@@ -1,4 +1,4 @@
-import { useMemo, useState, type HTMLAttributes } from 'react'
+import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react'
 import {
   DndContext,
   closestCenter,
@@ -57,14 +57,19 @@ interface GlassBoardProps {
   items: Bookmark[]
   /** Board-level drag handle props from parent sortable (header grip only). */
   dragHandleProps?: HTMLAttributes<HTMLButtonElement>
+  /** Double-click board chrome (not interactive children) to expand. */
+  onExpand?: () => void
 }
 
 /** Floating glass board with DnD links/lists and in-card composers. */
-export function GlassBoard({ board, items, dragHandleProps }: GlassBoardProps) {
+export function GlassBoard({ board, items, dragHandleProps, onExpand }: GlassBoardProps) {
   const [composer, setComposer] = useState<ComposerMode>('idle')
   const [editing, setEditing] = useState<Bookmark | null>(null)
   const [confirmDeleteBoard, setConfirmDeleteBoard] = useState(false)
   const [deleteItem, setDeleteItem] = useState<Bookmark | null>(null)
+  const [renaming, setRenaming] = useState(false)
+  const [draftName, setDraftName] = useState(board.name)
+  const renameInputRef = useRef<HTMLInputElement>(null)
 
   const [updateBookmark] = useUpdateBookmarkMutation()
   const [reorderBookmarks] = useReorderBookmarksMutation()
@@ -81,6 +86,14 @@ export function GlassBoard({ board, items, dragHandleProps }: GlassBoardProps) {
     () => [...items].sort((a, b) => a.order - b.order),
     [items],
   )
+
+  useEffect(() => {
+    if (!renaming) return
+    const input = renameInputRef.current
+    if (!input) return
+    input.focus()
+    input.select()
+  }, [renaming])
 
   const closeComposer = () => {
     setComposer('idle')
@@ -109,17 +122,47 @@ export function GlassBoard({ board, items, dragHandleProps }: GlassBoardProps) {
     })
   }
 
-  const renameBoard = async () => {
-    const name = window.prompt('Rename board', board.name)
-    if (!name?.trim()) return
-    await updateGroup({ id: board.id, name: name.trim() })
+  const startRename = () => {
+    setDraftName(board.name)
+    setRenaming(true)
+  }
+
+  const cancelRename = () => {
+    setDraftName(board.name)
+    setRenaming(false)
+  }
+
+  const commitRename = async () => {
+    const next = draftName.trim()
+    setRenaming(false)
+    if (!next || next === board.name) {
+      setDraftName(board.name)
+      return
+    }
+    await updateGroup({ id: board.id, name: next })
   }
 
   return (
     <>
-      <GlassPanel className="w-full text-white">
+      <GlassPanel
+        className="w-full text-white"
+        onDoubleClick={(e) => {
+          if (!onExpand) return
+          const target = e.target as HTMLElement
+          if (
+            target.closest(
+              'a, button, input, textarea, [role="menuitem"], [data-radix-collection-item]',
+            )
+          ) {
+            return
+          }
+          e.preventDefault()
+          e.stopPropagation()
+          onExpand()
+        }}
+      >
         <div className="flex items-start justify-between gap-2 px-4 pb-2 pt-4">
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
             {dragHandleProps ? (
               <button
                 type="button"
@@ -131,9 +174,42 @@ export function GlassBoard({ board, items, dragHandleProps }: GlassBoardProps) {
                 <GripVertical className="h-4 w-4" />
               </button>
             ) : null}
-            <h2 className="truncate text-base font-semibold tracking-tight">
-              {board.name}
-            </h2>
+            {renaming ? (
+              <input
+                ref={renameInputRef}
+                value={draftName}
+                aria-label="Board name"
+                className="min-w-0 flex-1 border-0 border-b border-white/35 bg-transparent py-0.5 text-base font-semibold tracking-tight text-white outline-none ring-0 placeholder:text-white/40"
+                onChange={(e) => setDraftName(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    void commitRename()
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault()
+                    cancelRename()
+                  }
+                }}
+                onBlur={() => void commitRename()}
+              />
+            ) : (
+              <h2
+                className="min-w-0 flex-1 cursor-text truncate rounded-sm text-base font-semibold tracking-tight"
+                title="Click to rename"
+                tabIndex={0}
+                onClick={startRename}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    startRename()
+                  }
+                }}
+              >
+                {board.name}
+              </h2>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-0.5 opacity-90">
             <Button
@@ -171,7 +247,7 @@ export function GlassBoard({ board, items, dragHandleProps }: GlassBoardProps) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="glass-panel border-white/15 text-white">
-                <DropdownMenuItem onClick={() => void renameBoard()}>
+                <DropdownMenuItem onClick={startRename}>
                   <Pencil className="h-4 w-4" />
                   Rename
                 </DropdownMenuItem>

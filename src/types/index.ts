@@ -6,6 +6,12 @@ export type BoardItemKind = 'link' | 'list'
 
 export type AccentMode = 'auto' | 'manual'
 
+export type TabViewMode = 'default' | 'dock'
+
+export type DockSize = 'small' | 'medium' | 'large'
+
+export type BoardLayoutMode = 'kanban' | 'folder'
+
 export interface ListItem {
   id: string
   text: string
@@ -67,6 +73,9 @@ export interface AppSettings {
   accentMode: AccentMode
   hasBackgroundImage: boolean
   activePageId: string | null
+  tabView: TabViewMode
+  dockSize: DockSize
+  boardLayout: BoardLayoutMode
   dashboardLayout: 'grid' | 'compact'
   showBookmarksWidget: boolean
   showTodosWidget: boolean

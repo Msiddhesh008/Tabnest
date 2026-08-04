@@ -3,6 +3,7 @@ import { BoardCanvas } from '@/components/boards/BoardCanvas'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useGetBookmarksQuery } from '@/features/bookmarks/bookmarkApi'
 import { useGetBookmarkGroupsQuery } from '@/features/bookmarkGroups/bookmarkGroupApi'
+import { useGetSettingsQuery } from '@/features/settings/settingsApi'
 import { useAppSelector } from '@/store/hooks'
 import { selectGlobalSearch } from '@/features/ui/selectors'
 import { selectActivePageId } from '@/features/pages/selectors'
@@ -12,6 +13,7 @@ import { BOARD_COLUMN_COUNT } from '@/utils/boardLayout'
 export default function DashboardPage() {
   const globalSearch = useAppSelector(selectGlobalSearch)
   const activePageId = useAppSelector(selectActivePageId)
+  const { data: settings } = useGetSettingsQuery()
   const { data: groups = [], isLoading: groupsLoading } = useGetBookmarkGroupsQuery()
   const { data: bookmarks = [], isLoading: bookmarksLoading } = useGetBookmarksQuery()
 
@@ -66,5 +68,11 @@ export default function DashboardPage() {
     )
   }
 
-  return <BoardCanvas pageId={activePageId} boards={boards} />
+  return (
+    <BoardCanvas
+      pageId={activePageId}
+      boards={boards}
+      boardLayout={settings?.boardLayout ?? 'kanban'}
+    />
+  )
 }

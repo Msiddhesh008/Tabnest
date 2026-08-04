@@ -1,9 +1,9 @@
 import { StorageService } from '@/services/storage/storage.service'
 import { STORAGE_KEYS } from '@/services/storage/keys'
-import type { Bookmark, BookmarkGroup, Note, Page, Todo } from '@/types'
+import type { BookmarkGroup, Page } from '@/types'
 import { BOARD_COLUMN_COUNT } from '@/utils/boardLayout'
 
-/** Ensure a default Home page exists and all boards have pageId. */
+/** Ensure a default Home page exists and all boards have pageId / columnIndex. */
 export function migratePagesIfNeeded(): string {
   let pages = StorageService.getPages()
   let homeId = pages.find((p) => p.name === 'Home')?.id ?? pages[0]?.id
@@ -69,7 +69,10 @@ export function migratePagesIfNeeded(): string {
   return homeId
 }
 
-/** Seeds sample boards/links/lists on first launch. */
+/**
+ * Bootstrap a brand-new install: Home page only, no demo boards/links/todos/notes.
+ * Also runs light migrations for existing installs.
+ */
 export function seedIfNeeded(): void {
   if (StorageService.isSeeded()) {
     const bookmarks = StorageService.getBookmarks()
@@ -83,133 +86,27 @@ export function seedIfNeeded(): void {
       )
     }
     const settings = StorageService.getSettings()
-    if (settings.accentMode === undefined || settings.hasBackgroundImage === undefined) {
+    if (
+      settings.accentMode === undefined ||
+      settings.hasBackgroundImage === undefined ||
+      settings.tabView === undefined ||
+      settings.dockSize === undefined ||
+      settings.boardLayout === undefined
+    ) {
       StorageService.saveSettings({
         ...settings,
         accentMode: settings.accentMode ?? 'auto',
         hasBackgroundImage: settings.hasBackgroundImage ?? false,
+        tabView: settings.tabView ?? 'default',
+        dockSize: settings.dockSize ?? 'medium',
+        boardLayout: settings.boardLayout ?? 'kanban',
       })
     }
     migratePagesIfNeeded()
     return
   }
 
-  const now = Date.now()
-  const iso = (offsetMs: number) => new Date(now - offsetMs).toISOString()
-  const homeId = crypto.randomUUID()
-
-  const pages: Page[] = [
-    {
-      id: homeId,
-      name: 'Home',
-      order: 0,
-      createdAt: iso(90_000_000),
-    },
-  ]
-
-  const groups: BookmarkGroup[] = [
-    {
-      id: crypto.randomUUID(),
-      name: 'Daily',
-      pageId: homeId,
-      columnIndex: 0,
-      color: '#B91C1C',
-      order: 0,
-      createdAt: iso(86_400_000),
-    },
-    {
-      id: crypto.randomUUID(),
-      name: 'Learning',
-      pageId: homeId,
-      columnIndex: 1,
-      color: '#0369A1',
-      order: 0,
-      createdAt: iso(86_400_000),
-    },
-  ]
-
-  const bookmarks: Bookmark[] = [
-    {
-      id: crypto.randomUUID(),
-      title: 'GitHub',
-      kind: 'link',
-      url: 'https://github.com',
-      description: '',
-      faviconUrl: 'https://www.google.com/s2/favicons?domain=github.com&sz=64',
-      groupId: groups[0].id,
-      createdAt: iso(50_000_000),
-      updatedAt: iso(50_000_000),
-      order: 0,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'Focus list',
-      kind: 'list',
-      url: '',
-      groupId: groups[0].id,
-      listItems: [
-        { id: crypto.randomUUID(), text: 'Review Tabnest boards', completed: false },
-        { id: crypto.randomUUID(), text: 'Upload a background', completed: false },
-        { id: crypto.randomUUID(), text: 'Drag to reorder', completed: true },
-      ],
-      createdAt: iso(45_000_000),
-      updatedAt: iso(45_000_000),
-      order: 1,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'React Docs',
-      kind: 'link',
-      url: 'https://react.dev',
-      description: '',
-      faviconUrl: 'https://www.google.com/s2/favicons?domain=react.dev&sz=64',
-      groupId: groups[1].id,
-      createdAt: iso(30_000_000),
-      updatedAt: iso(30_000_000),
-      order: 0,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'MDN Web Docs',
-      kind: 'link',
-      url: 'https://developer.mozilla.org',
-      description: '',
-      faviconUrl: 'https://www.google.com/s2/favicons?domain=developer.mozilla.org&sz=64',
-      groupId: groups[1].id,
-      createdAt: iso(25_000_000),
-      updatedAt: iso(25_000_000),
-      order: 1,
-    },
-  ]
-
-  const todos: Todo[] = [
-    {
-      id: crypto.randomUUID(),
-      title: 'Try drag-and-drop lists',
-      completed: false,
-      dueDate: new Date().toISOString().slice(0, 10),
-      priority: 'high',
-      createdAt: iso(20_000_000),
-      updatedAt: iso(20_000_000),
-    },
-  ]
-
-  const notes: Note[] = [
-    {
-      id: crypto.randomUUID(),
-      title: 'Welcome to Tabnest',
-      content:
-        'Boards float over your background. Add links or lists, then drag to reorder.',
-      createdAt: iso(8_000_000),
-      updatedAt: iso(8_000_000),
-    },
-  ]
-
-  StorageService.savePages(pages)
-  StorageService.saveBookmarkGroups(groups)
-  StorageService.saveBookmarks(bookmarks)
-  StorageService.saveTodos(todos)
-  StorageService.saveNotes(notes)
+  const homeId = migratePagesIfNeeded()
   StorageService.saveSettings({
     ...StorageService.getDefaultSettings(),
     activePageId: homeId,

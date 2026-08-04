@@ -15,10 +15,15 @@ import {
   useCreateBookmarkGroupMutation,
   useUpdateBookmarkGroupMutation,
 } from '@/features/bookmarkGroups/bookmarkGroupApi'
+import { useGetSettingsQuery } from '@/features/settings/settingsApi'
 import type { BookmarkGroup } from '@/types'
+import {
+  DEFAULT_BOARD_COLOR,
+  folderColorSwatches,
+  folderSwatchBorder,
+  isFolderColorSelected,
+} from '@/utils/boardColors'
 import { bookmarkGroupFormSchema, type BookmarkGroupFormValues } from '@/utils/schemas'
-
-const COLORS = ['#0F766E', '#0369A1', '#B45309', '#BE123C', '#7C3AED', '#15803D']
 
 interface BookmarkGroupFormDialogProps {
   open: boolean
@@ -36,16 +41,21 @@ export function BookmarkGroupFormDialog({
 }: BookmarkGroupFormDialogProps) {
   const [createGroup, createState] = useCreateBookmarkGroupMutation()
   const [updateGroup, updateState] = useUpdateBookmarkGroupMutation()
+  const { data: settings } = useGetSettingsQuery()
   const isEdit = Boolean(group)
 
   const form = useForm<BookmarkGroupFormValues>({
     resolver: zodResolver(bookmarkGroupFormSchema),
-    defaultValues: { name: '', color: COLORS[0] },
+    defaultValues: { name: '', color: DEFAULT_BOARD_COLOR },
   })
 
   useEffect(() => {
     if (open) {
-      form.reset(group ? { name: group.name, color: group.color ?? COLORS[0] } : { name: '', color: COLORS[0] })
+      form.reset(
+        group
+          ? { name: group.name, color: group.color ?? DEFAULT_BOARD_COLOR }
+          : { name: '', color: DEFAULT_BOARD_COLOR },
+      )
     }
   }, [open, group, form])
 
@@ -61,6 +71,11 @@ export function BookmarkGroupFormDialog({
 
   const loading = createState.isLoading || updateState.isLoading
   const selectedColor = form.watch('color')
+  const swatches = folderColorSwatches(
+    selectedColor,
+    group?.color,
+    settings?.accentColor,
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -79,19 +94,27 @@ export function BookmarkGroupFormDialog({
           <div className="space-y-2">
             <Label>Color</Label>
             <div className="flex flex-wrap gap-2">
-              {COLORS.map((color) => (
-                <button
-                  key={color}
-                  type="button"
-                  aria-label={`Select ${color}`}
-                  className="h-8 w-8 rounded-full border-2 transition"
-                  style={{
-                    backgroundColor: color,
-                    borderColor: selectedColor === color ? 'var(--foreground)' : 'transparent',
-                  }}
-                  onClick={() => form.setValue('color', color)}
-                />
-              ))}
+              {swatches.map((color) => {
+                const selected = isFolderColorSelected(color, selectedColor)
+                const isDefault = color.toUpperCase() === DEFAULT_BOARD_COLOR.toUpperCase()
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    title={isDefault ? 'Default' : undefined}
+                    aria-label={isDefault ? 'Default folder color' : `Select ${color}`}
+                    className="h-8 w-8 rounded-full border-2 transition"
+                    style={{
+                      backgroundColor: color,
+                      borderColor: folderSwatchBorder(color, selected, {
+                        selectedBorder: 'var(--foreground)',
+                        surface: 'light',
+                      }),
+                    }}
+                    onClick={() => form.setValue('color', color)}
+                  />
+                )
+              })}
             </div>
           </div>
           <DialogFooter>

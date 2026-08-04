@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   DndContext,
   DragOverlay,
@@ -19,17 +20,23 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { motion } from 'framer-motion'
 import { AddBoardPlaceholder } from '@/components/boards/AddBoardPlaceholder'
+import { BoardFolderGrid } from '@/components/boards/BoardFolderGrid'
+import {
+  ExpandedBoardOverlay,
+  type ExpandSession,
+} from '@/components/boards/ExpandedBoardView'
 import { GlassBoard } from '@/components/boards/GlassBoard'
 import { useReorderBoardLayoutMutation } from '@/features/bookmarkGroups/bookmarkGroupApi'
-import type { Bookmark, BookmarkGroup } from '@/types'
+import { useGetSettingsQuery } from '@/features/settings/settingsApi'
+import type { Bookmark, BookmarkGroup, BoardLayoutMode } from '@/types'
 import {
   BOARD_COLUMN_COUNT,
   columnContainerId,
   parseColumnContainerId,
 } from '@/utils/boardLayout'
 import { cn } from '@/utils/cn'
+import { captureBoardRects, getPageTargetCenter } from '@/utils/pageTarget'
 
 export type BoardWithItems = {
   group: BookmarkGroup
@@ -39,6 +46,7 @@ export type BoardWithItems = {
 interface BoardCanvasProps {
   pageId: string
   boards: BoardWithItems[]
+  boardLayout?: BoardLayoutMode
 }
 
 function buildEmptyColumns(): string[][] {
@@ -74,11 +82,15 @@ function findColumnOfId(
   return null
 }
 
-/** Multi-column board canvas with cross-column + vertical drag. */
-export function BoardCanvas({ pageId, boards }: BoardCanvasProps) {
+/** Multi-column board canvas with cross-column + vertical drag, or folder grid. */
+export function BoardCanvas({ pageId, boards, boardLayout: layoutProp }: BoardCanvasProps) {
+  const { data: settings } = useGetSettingsQuery()
+  const boardLayout = layoutProp ?? settings?.boardLayout ?? 'kanban'
+
   const [reorderLayout] = useReorderBoardLayoutMutation()
   const [columns, setColumns] = useState(() => boardsToColumns(boards))
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [expandSession, setExpandSession] = useState<ExpandSession | null>(null)
 
   useEffect(() => {
     setColumns(boardsToColumns(boards))
@@ -93,6 +105,15 @@ export function BoardCanvas({ pageId, boards }: BoardCanvasProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
   )
+
+  const startExpand = (boardId: string) => {
+    if (activeId) return
+    const rects = captureBoardRects()
+    const target = getPageTargetCenter(pageId)
+    setExpandSession({ boardId, rects, target })
+  }
+
+  const closeExpand = () => setExpandSession(null)
 
   const persistColumns = async (next: string[][]) => {
     await reorderLayout({
@@ -181,35 +202,56 @@ export function BoardCanvas({ pageId, boards }: BoardCanvasProps) {
   }
 
   const activeBoard = activeId ? boardById.get(activeId) : null
+  const expandedId = expandSession?.boardId ?? null
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={onDragStart}
-      onDragOver={onDragOver}
-      onDragEnd={(event) => void onDragEnd(event)}
-      onDragCancel={onDragCancel}
-    >
-      <div className="mx-auto flex w-full max-w-7xl items-start justify-center gap-5 px-2">
-        {columns.map((columnIds, columnIndex) => (
-          <BoardColumn
-            key={columnContainerId(columnIndex)}
-            columnIndex={columnIndex}
-            boardIds={columnIds}
-            boardById={boardById}
-            pageId={pageId}
-          />
-        ))}
-      </div>
-      <DragOverlay dropAnimation={null}>
-        {activeBoard ? (
-          <div className="w-[min(100%,300px)] opacity-95 shadow-2xl">
-            <GlassBoard board={activeBoard.group} items={activeBoard.items} />
+    <>
+      {boardLayout === 'folder' ? (
+        <BoardFolderGrid
+          pageId={pageId}
+          boards={boards}
+          expandedBoardId={expandedId}
+          onExpand={startExpand}
+        />
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={onDragStart}
+          onDragOver={onDragOver}
+          onDragEnd={(event) => void onDragEnd(event)}
+          onDragCancel={onDragCancel}
+        >
+          <div className="mx-auto flex w-full max-w-7xl items-start justify-center gap-5 px-2">
+            {columns.map((columnIds, columnIndex) => (
+              <BoardColumn
+                key={columnContainerId(columnIndex)}
+                columnIndex={columnIndex}
+                boardIds={columnIds}
+                boardById={boardById}
+                pageId={pageId}
+                expandedBoardId={expandedId}
+                onExpand={startExpand}
+              />
+            ))}
           </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+          <DragOverlay dropAnimation={null}>
+            {activeBoard ? (
+              <div className="w-[min(100%,300px)] opacity-95 shadow-2xl">
+                <GlassBoard board={activeBoard.group} items={activeBoard.items} />
+              </div>
+            ) : null}
+          </DragOverlay>
+        </DndContext>
+      )}
+
+      <ExpandedBoardOverlay
+        pageId={pageId}
+        boards={boards}
+        session={expandSession}
+        onClose={closeExpand}
+      />
+    </>
   )
 }
 
@@ -218,6 +260,8 @@ interface BoardColumnProps {
   boardIds: string[]
   boardById: Map<string, BoardWithItems>
   pageId: string
+  expandedBoardId: string | null
+  onExpand: (boardId: string) => void
 }
 
 function BoardColumn({
@@ -225,6 +269,8 @@ function BoardColumn({
   boardIds,
   boardById,
   pageId,
+  expandedBoardId,
+  onExpand,
 }: BoardColumnProps) {
   const containerId = columnContainerId(columnIndex)
   const { setNodeRef, isOver } = useDroppable({ id: containerId })
@@ -239,18 +285,22 @@ function BoardColumn({
       )}
     >
       <SortableContext items={boardIds} strategy={verticalListSortingStrategy}>
-        {boardIds.map((id, index) => {
-          const board = boardById.get(id)
-          if (!board) return null
-          return (
-            <SortableGlassBoard
-              key={id}
-              board={board.group}
-              items={board.items}
-              index={index}
-            />
-          )
-        })}
+        <AnimatePresence initial={false}>
+          {boardIds.map((id, index) => {
+            const board = boardById.get(id)
+            if (!board) return null
+            return (
+              <SortableGlassBoard
+                key={id}
+                board={board.group}
+                items={board.items}
+                index={index}
+                expandedBoardId={expandedBoardId}
+                onExpand={() => onExpand(id)}
+              />
+            )
+          })}
+        </AnimatePresence>
       </SortableContext>
       <AddBoardPlaceholder
         pageId={pageId}
@@ -265,9 +315,17 @@ interface SortableGlassBoardProps {
   board: BookmarkGroup
   items: Bookmark[]
   index: number
+  expandedBoardId: string | null
+  onExpand: () => void
 }
 
-function SortableGlassBoard({ board, items, index }: SortableGlassBoardProps) {
+function SortableGlassBoard({
+  board,
+  items,
+  index,
+  expandedBoardId,
+  onExpand,
+}: SortableGlassBoardProps) {
   const {
     attributes,
     listeners,
@@ -277,28 +335,40 @@ function SortableGlassBoard({ board, items, index }: SortableGlassBoardProps) {
     isDragging,
   } = useSortable({ id: board.id })
 
+  const hiding = expandedBoardId !== null && expandedBoardId !== board.id
+  const isExpanded = expandedBoardId === board.id
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
   }
 
   return (
-    <div
+    <motion.div
       ref={setNodeRef}
+      data-board-shell={board.id}
       style={style}
       className={cn('w-full', isDragging && 'opacity-30')}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{
+        opacity: hiding || isExpanded ? 0 : 1,
+        scale: hiding || isExpanded ? 0.92 : 1,
+        y: 0,
+      }}
+      exit={{ opacity: 0, scale: 0.9 }}
+      transition={{
+        type: 'spring',
+        stiffness: 280,
+        damping: 28,
+        delay: index * 0.02,
+      }}
     >
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.04 }}
-      >
-        <GlassBoard
-          board={board}
-          items={items}
-          dragHandleProps={{ ...attributes, ...listeners }}
-        />
-      </motion.div>
-    </div>
+      <GlassBoard
+        board={board}
+        items={items}
+        dragHandleProps={{ ...attributes, ...listeners }}
+        onExpand={onExpand}
+      />
+    </motion.div>
   )
 }

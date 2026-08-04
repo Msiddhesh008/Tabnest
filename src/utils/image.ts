@@ -10,33 +10,46 @@ export async function compressImageFile(file: File): Promise<string> {
 
   const objectUrl = URL.createObjectURL(file)
   try {
-    const image = await loadImage(objectUrl)
-    const scale = Math.min(1, MAX_WIDTH / image.width)
-    const width = Math.max(1, Math.round(image.width * scale))
-    const height = Math.max(1, Math.round(image.height * scale))
-
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Could not process image')
-    ctx.drawImage(image, 0, 0, width, height)
-
-    let quality = JPEG_QUALITY
-    let dataUrl = canvas.toDataURL('image/jpeg', quality)
-    while (estimateBytes(dataUrl) > MAX_BYTES && quality > 0.4) {
-      quality -= 0.08
-      dataUrl = canvas.toDataURL('image/jpeg', quality)
-    }
-
-    if (estimateBytes(dataUrl) > MAX_BYTES) {
-      throw new Error('Image is too large even after compression. Try a smaller photo.')
-    }
-
-    return dataUrl
+    return await compressImageSrc(objectUrl)
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
+}
+
+/** Fetch a theme/preset image URL and compress it like an upload. */
+export async function compressImageUrl(url: string, filename = 'theme.jpg'): Promise<string> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error('Could not load theme image')
+  const blob = await res.blob()
+  const file = new File([blob], filename, { type: blob.type || 'image/jpeg' })
+  return compressImageFile(file)
+}
+
+async function compressImageSrc(src: string): Promise<string> {
+  const image = await loadImage(src)
+  const scale = Math.min(1, MAX_WIDTH / image.width)
+  const width = Math.max(1, Math.round(image.width * scale))
+  const height = Math.max(1, Math.round(image.height * scale))
+
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Could not process image')
+  ctx.drawImage(image, 0, 0, width, height)
+
+  let quality = JPEG_QUALITY
+  let dataUrl = canvas.toDataURL('image/jpeg', quality)
+  while (estimateBytes(dataUrl) > MAX_BYTES && quality > 0.4) {
+    quality -= 0.08
+    dataUrl = canvas.toDataURL('image/jpeg', quality)
+  }
+
+  if (estimateBytes(dataUrl) > MAX_BYTES) {
+    throw new Error('Image is too large even after compression. Try a smaller photo.')
+  }
+
+  return dataUrl
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

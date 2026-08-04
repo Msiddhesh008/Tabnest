@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ChevronDown, Pencil, Share2, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/components/dialogs/ConfirmDialog'
 import { Button } from '@/components/ui/button'
@@ -9,15 +8,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  useDeletePageMutation,
-  useUpdatePageMutation,
-} from '@/features/pages/pageApi'
-import { setActivePageId } from '@/features/pages/slice'
-import { useUpdateSettingsMutation } from '@/features/settings/settingsApi'
-import { useAppDispatch } from '@/store/hooks'
+import { usePageActions } from '@/hooks/usePageActions'
 import type { Page } from '@/types'
 import { cn } from '@/utils/cn'
+import { PAGE_TARGET_ATTR } from '@/utils/pageTarget'
 
 interface PageTabProps {
   page: Page
@@ -35,43 +29,14 @@ export function PageTab({
   onSelect,
   fallbackPageId,
 }: PageTabProps) {
-  const dispatch = useAppDispatch()
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const [updatePage] = useUpdatePageMutation()
-  const [deletePage, deleteState] = useDeletePageMutation()
-  const [updateSettings] = useUpdateSettingsMutation()
-
-  const renamePage = async () => {
-    const name = window.prompt('Rename page', page.name)
-    if (!name?.trim() || name.trim() === page.name) return
-    await updatePage({ id: page.id, name: name.trim() })
-  }
-
-  const sharePage = async () => {
-    const text = `Tabnest page: ${page.name}`
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: page.name, text })
-        return
-      }
-    } catch {
-      // fall through to clipboard
-    }
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      window.prompt('Copy page name', page.name)
-    }
-  }
-
-  const onDelete = async () => {
-    await deletePage(page.id).unwrap()
-    if (isActive && fallbackPageId) {
-      dispatch(setActivePageId(fallbackPageId))
-      await updateSettings({ activePageId: fallbackPageId })
-    }
-    setConfirmDelete(false)
-  }
+  const {
+    confirmDelete,
+    setConfirmDelete,
+    renamePage,
+    sharePage,
+    onDelete,
+    deleteLoading,
+  } = usePageActions(page)
 
   return (
     <>
@@ -82,6 +47,7 @@ export function PageTab({
             ? 'bg-primary text-primary-foreground'
             : 'bg-white/10 text-white',
         )}
+        {...(isActive ? { [PAGE_TARGET_ATTR]: page.id } : {})}
       >
         <Button
           className={cn(
@@ -143,9 +109,9 @@ export function PageTab({
         open={confirmDelete}
         title="Delete page?"
         description={`Delete “${page.name}” and all of its boards? This cannot be undone.`}
-        loading={deleteState.isLoading}
+        loading={deleteLoading}
         onOpenChange={setConfirmDelete}
-        onConfirm={() => void onDelete()}
+        onConfirm={() => void onDelete({ isActive, fallbackPageId })}
       />
     </>
   )

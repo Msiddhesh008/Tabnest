@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -11,8 +11,10 @@ import {
 } from 'lucide-react'
 import { BackgroundPickerDialog } from '@/components/boards/BackgroundPickerDialog'
 import { AddPageDialog } from '@/components/boards/AddPageDialog'
+import { PageDock } from '@/components/boards/PageDock'
 import { PageTab } from '@/components/boards/PageTab'
 import { SearchInput } from '@/components/SearchInput'
+import { SearchResults } from '@/components/SearchResults'
 import { Button } from '@/components/ui/button'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -24,7 +26,7 @@ import { setActivePageId } from '@/features/pages/slice'
 import { useUpdateSettingsMutation } from '@/features/settings/settingsApi'
 import { cn } from '@/utils/cn'
 
-/** Minimal New Tab shell: background, page tabs, right rail. */
+/** Minimal New Tab shell: background, page tabs or dock, right rail. */
 export function NewTabLayout() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -37,8 +39,11 @@ export function NewTabLayout() {
   const [bgOpen, setBgOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [addPageOpen, setAddPageOpen] = useState(false)
+  const searchWrapRef = useRef<HTMLDivElement>(null)
 
   const isHomeRoute = location.pathname === '/' || location.pathname === ''
+  const isDockView = (settings?.tabView ?? 'default') === 'dock'
+  const showResults = searchOpen && globalSearch.trim().length > 0
 
   useEffect(() => {
     if (!pages.length) return
@@ -57,16 +62,58 @@ export function NewTabLayout() {
     }
   }, [pages, settings?.activePageId, activePageId, dispatch, updateSettings])
 
+  useEffect(() => {
+    if (!searchOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        dispatch(setGlobalSearch(''))
+        setSearchOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [searchOpen, dispatch])
+
   const selectPage = (pageId: string) => {
     dispatch(setActivePageId(pageId))
     void updateSettings({ activePageId: pageId })
     if (!isHomeRoute) navigate('/')
   }
 
+  const closeSearch = () => {
+    dispatch(setGlobalSearch(''))
+    setSearchOpen(false)
+  }
+
+  const onSearchBlur = () => {
+    // Delay so result mousedown can run first
+    window.setTimeout(() => {
+      if (searchWrapRef.current?.contains(document.activeElement)) return
+      if (!globalSearch.trim()) setSearchOpen(false)
+    }, 120)
+  }
+
+  const searchField = (
+    <div ref={searchWrapRef} className="relative ml-2 min-w-0 max-w-sm flex-1">
+      <SearchInput
+        containerClassName="w-full"
+        className="border-white/15 bg-black/40 text-white placeholder:text-white/40"
+        placeholder="Search boards and links…"
+        value={globalSearch}
+        autoFocus
+        onChange={(e) => dispatch(setGlobalSearch(e.target.value))}
+        onBlur={onSearchBlur}
+      />
+      {showResults ? (
+        <SearchResults query={globalSearch} onClose={closeSearch} />
+      ) : null}
+    </div>
+  )
+
   return (
-    <div className="relative min-h-screen overflow-hidden text-white">
+    <div className="relative min-h-screen overflow-x-hidden text-white">
       <div
-        className="absolute inset-0 -z-20 bg-[#0a0a0a]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[#0a0a0a]"
         style={
           backgroundImage
             ? {
@@ -80,81 +127,87 @@ export function NewTabLayout() {
               }
         }
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/25 to-black/60" />
+      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-black/55 via-black/25 to-black/60" />
 
-      <header className="relative z-20 flex items-center gap-2 border-b border-white/10 bg-black/70 px-4 py-3 backdrop-blur-md">
-        <div className="flex max-w-[70vw] items-center gap-2 overflow-x-auto">
-          {pages.map((page) => {
-            const isActive = isHomeRoute && page.id === activePageId
-            const fallbackPageId =
-              pages.find((p) => p.id !== page.id)?.id ?? null
-            return (
-              <PageTab
-                key={page.id}
-                page={page}
-                isActive={isActive}
-                canDelete={pages.length > 1}
-                fallbackPageId={fallbackPageId}
-                onSelect={() => selectPage(page.id)}
-              />
-            )
-          })}
-        </div>
-        <Button
-          size="icon"
-          className="shrink-0 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
-          title="Add New Page"
-          onClick={() => setAddPageOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-        </Button>
-        {searchOpen ? (
-          <SearchInput
-            containerClassName="ml-2 max-w-sm flex-1"
-            className="border-white/15 bg-black/40 text-white placeholder:text-white/40"
-            placeholder="Search boards and links…"
-            value={globalSearch}
-            autoFocus
-            onChange={(e) => dispatch(setGlobalSearch(e.target.value))}
-            onBlur={() => {
-              if (!globalSearch) setSearchOpen(false)
-            }}
-          />
-        ) : null}
-      </header>
+      {!isDockView ? (
+        <header className="relative z-20 flex items-center gap-2 border-b border-white/10 bg-black/50 px-4 py-3 backdrop-blur-md">
+          <div className="flex max-w-[70vw] items-center gap-2 overflow-x-auto">
+            {pages.map((page) => {
+              const isActive = isHomeRoute && page.id === activePageId
+              const fallbackPageId =
+                pages.find((p) => p.id !== page.id)?.id ?? null
+              return (
+                <PageTab
+                  key={page.id}
+                  page={page}
+                  isActive={isActive}
+                  canDelete={pages.length > 1}
+                  fallbackPageId={fallbackPageId}
+                  onSelect={() => selectPage(page.id)}
+                />
+              )
+            })}
+          </div>
+          <Button
+            size="icon"
+            className="shrink-0 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+            title="Add New Page"
+            onClick={() => setAddPageOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+          {searchOpen ? searchField : null}
+        </header>
+      ) : searchOpen ? (
+        <header className="relative z-20 flex items-center gap-2 border-b border-white/10 bg-black/50 px-4 py-3 backdrop-blur-md">
+          {searchField}
+        </header>
+      ) : null}
 
-      <aside className="fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col gap-3">
+      {!isDockView ? (
+        <aside className="fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col gap-3">
+          <button
+            type="button"
+            className="glass-rail-btn"
+            title="Search"
+            data-active={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+          >
+            <Search className="h-4 w-4" />
+          </button>
+          <NavLink
+            to="/todos"
+            title="Todos"
+            className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
+          >
+            <CheckSquare className="h-4 w-4" />
+          </NavLink>
+          <NavLink
+            to="/notes"
+            title="Notes"
+            className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
+          >
+            <StickyNote className="h-4 w-4" />
+          </NavLink>
+          <NavLink
+            to="/settings"
+            title="Settings"
+            className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
+          >
+            <Settings className="h-4 w-4" />
+          </NavLink>
+        </aside>
+      ) : (
         <button
           type="button"
-          className="glass-rail-btn"
+          className="glass-rail-btn fixed right-4 top-4 z-30"
           title="Search"
           data-active={searchOpen}
           onClick={() => setSearchOpen((v) => !v)}
         >
           <Search className="h-4 w-4" />
         </button>
-        <NavLink
-          to="/todos"
-          title="Todos"
-          className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
-        >
-          <CheckSquare className="h-4 w-4" />
-        </NavLink>
-        <NavLink
-          to="/notes"
-          title="Notes"
-          className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
-        >
-          <StickyNote className="h-4 w-4" />
-        </NavLink>
-        <NavLink
-          to="/settings"
-          title="Settings"
-          className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
-        >
-          <Settings className="h-4 w-4" />
-        </NavLink>
-      </aside>
+      )}
 
       <button
         type="button"
@@ -165,9 +218,23 @@ export function NewTabLayout() {
         <ImageIcon className="h-4 w-4" />
       </button>
 
+      {isDockView ? (
+        <PageDock
+          pages={pages}
+          activePageId={activePageId}
+          isHomeRoute={isHomeRoute}
+          dockSize={settings?.dockSize ?? 'medium'}
+          onSelectPage={selectPage}
+          onAddPage={() => setAddPageOpen(true)}
+        />
+      ) : null}
+
       <main
         className={cn(
-          'relative z-10 min-h-[calc(100vh-57px)] px-4 py-6 pr-20 sm:px-6',
+          'relative z-10 px-4 py-6 sm:px-6',
+          isDockView
+            ? 'min-h-screen pb-28 pr-4'
+            : 'min-h-[calc(100vh-57px)] pr-20',
           isHomeRoute && 'flex items-start justify-center',
         )}
       >
@@ -175,9 +242,9 @@ export function NewTabLayout() {
           <motion.div
             key={`${location.pathname}-${activePageId ?? 'none'}`}
             className={cn(isHomeRoute && 'w-full')}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
           >
             <Outlet />

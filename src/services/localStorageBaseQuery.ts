@@ -1,5 +1,6 @@
 import type { BaseQueryFn } from '@reduxjs/toolkit/query'
 import { StorageService } from '@/services/storage/storage.service'
+import { DEFAULT_BOARD_COLOR } from '@/utils/boardColors'
 import type {
   AppSettings,
   Bookmark,
@@ -243,7 +244,7 @@ function handleBookmarkGroups(
       name: input.name.trim(),
       pageId: input.pageId,
       columnIndex,
-      color: input.color ?? '#B91C1C',
+      color: input.color ?? DEFAULT_BOARD_COLOR,
       order: columnGroups.length,
       createdAt: nowIso(),
     }

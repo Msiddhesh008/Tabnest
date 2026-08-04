@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useGetSettingsQuery } from '@/features/settings/settingsApi'
 import { StorageService } from '@/services/storage/storage.service'
 import { hexLuminance, hexToRgbChannels } from '@/utils/color'
+import { applyAccentFavicon } from '@/utils/favicon'
 
 /** Applies theme class, accent tokens, and loads background image. */
 export function useThemeSync() {
@@ -31,6 +32,7 @@ export function useThemeSync() {
     )
     root.style.setProperty('--ring', `rgb(${channels})`)
     root.style.setProperty('--glass-tint', `rgb(${channels} / 0.28)`)
+    applyAccentFavicon(accent)
   }, [resolvedTheme, settings?.accentColor])
 
   useEffect(() => {

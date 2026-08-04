@@ -1,1 +1,8 @@
-export type { AppSettings, ThemeMode, UpdateSettingsInput } from '@/types'
+export type {
+  AppSettings,
+  BoardLayoutMode,
+  DockSize,
+  TabViewMode,
+  ThemeMode,
+  UpdateSettingsInput,
+} from '@/types'

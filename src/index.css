@@ -103,20 +103,41 @@
 @layer components {
   .glass-panel {
     background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%),
-      color-mix(in oklab, var(--glass-tint) 55%, rgb(10 10 10 / 0.72));
-    backdrop-filter: blur(18px) saturate(1.2);
-    -webkit-backdrop-filter: blur(18px) saturate(1.2);
-    border: 1px solid rgb(255 255 255 / 0.12);
-    box-shadow: 0 10px 40px rgb(0 0 0 / 0.35);
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 50%),
+      color-mix(in oklab, var(--glass-tint) 18%, rgb(20 20 20 / 0.42));
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.28);
+  }
+
+  /* Folder tiles: stronger frosted glass so wallpaper shows through */
+  .glass-folder {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 55%),
+      color-mix(in oklab, var(--glass-tint) 12%, rgb(16 16 16 / 0.28));
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    box-shadow:
+      0 12px 36px rgb(0 0 0 / 0.32),
+      inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+
+  .glass-folder-tab {
+    background: color-mix(in oklab, var(--glass-tint) 22%, rgb(255 255 255 / 0.18));
+    backdrop-filter: blur(14px) saturate(1.25);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-bottom: none;
   }
 
   .glass-rail-btn {
     @apply flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition;
-    background: color-mix(in oklab, var(--glass-tint) 40%, rgb(10 10 10 / 0.55));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgb(255 255 255 / 0.12);
+    background: color-mix(in oklab, var(--glass-tint) 16%, rgb(20 20 20 / 0.4));
+    backdrop-filter: blur(14px) saturate(1.15);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    border: 1px solid rgb(255 255 255 / 0.14);
   }
 
   .glass-rail-btn:hover,
@@ -124,5 +145,36 @@
     color: white;
     background: color-mix(in oklab, var(--primary) 75%, rgb(10 10 10 / 0.4));
     border-color: color-mix(in oklab, var(--primary) 50%, white);
+  }
+
+  .dock-shell {
+    overflow: visible;
+  }
+
+  /* Constant-height iOS-style pill; height set inline from dockSize */
+  .page-dock {
+    border-radius: 1.35rem;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%),
+      color-mix(in oklab, var(--glass-tint) 14%, rgb(12 12 12 / 0.62));
+    backdrop-filter: blur(22px) saturate(1.35);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow:
+      0 12px 40px rgb(0 0 0 / 0.4),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
+  .page-dock::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 12%;
+    bottom: -10px;
+    height: 14px;
+    border-radius: 100%;
+    background: rgb(0 0 0 / 0.28);
+    filter: blur(8px);
+    z-index: -1;
   }
 }
