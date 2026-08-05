@@ -9,6 +9,6 @@ import { localStorageBaseQuery } from '@/services/localStorageBaseQuery'
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: localStorageBaseQuery,
-  tagTypes: ['Bookmark', 'BookmarkGroup', 'Page', 'Todo', 'Note', 'Settings'],
+  tagTypes: ['Bookmark', 'BookmarkGroup', 'Page', 'Todo', 'Note', 'Settings', 'Wallpaper'],
   endpoints: () => ({}),
 })

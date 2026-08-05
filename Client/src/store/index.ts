@@ -17,6 +17,7 @@ import '@/features/pages/pageApi'
 import '@/features/todos/todoApi'
 import '@/features/notes/notesApi'
 import '@/features/settings/settingsApi'
+import '@/features/wallpapers/wallpaperApi'
 
 export const store = configureStore({
   reducer: {

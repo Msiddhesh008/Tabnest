@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   settings: 'tabnest:settings',
   seeded: 'tabnest:seeded',
   backgroundImage: 'tabnest:backgroundImage',
+  auth: 'tabnest:auth',
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

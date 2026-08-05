@@ -18,6 +18,7 @@ import { SearchResults } from '@/components/SearchResults'
 import { Button } from '@/components/ui/button'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { selectAuthUser } from '@/features/auth/selectors'
 import { selectGlobalSearch } from '@/features/ui/selectors'
 import { setGlobalSearch } from '@/features/ui/slice'
 import { useGetPagesQuery } from '@/features/pages/pageApi'
@@ -33,6 +34,7 @@ export function NewTabLayout() {
   const dispatch = useAppDispatch()
   const globalSearch = useAppSelector(selectGlobalSearch)
   const activePageId = useAppSelector(selectActivePageId)
+  const authUser = useAppSelector(selectAuthUser)
   const { settings, backgroundImage, setBackgroundImage } = useThemeSync()
   const { data: pages = [] } = useGetPagesQuery()
   const [updateSettings] = useUpdateSettingsMutation()
@@ -40,10 +42,15 @@ export function NewTabLayout() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [addPageOpen, setAddPageOpen] = useState(false)
   const searchWrapRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   const isHomeRoute = location.pathname === '/' || location.pathname === ''
   const isDockView = (settings?.tabView ?? 'default') === 'dock'
   const showResults = searchOpen && globalSearch.trim().length > 0
+  const isMac =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+  const searchShortcutLabel = isMac ? 'Search (⌘K)' : 'Search (Ctrl+K)'
 
   useEffect(() => {
     if (!pages.length) return
@@ -63,9 +70,17 @@ export function NewTabLayout() {
   }, [pages, settings?.activePageId, activePageId, dispatch, updateSettings])
 
   useEffect(() => {
-    if (!searchOpen) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen(true)
+        window.requestAnimationFrame(() => {
+          searchInputRef.current?.focus()
+          searchInputRef.current?.select()
+        })
+        return
+      }
+      if (e.key === 'Escape' && searchOpen) {
         dispatch(setGlobalSearch(''))
         setSearchOpen(false)
       }
@@ -73,6 +88,13 @@ export function NewTabLayout() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [searchOpen, dispatch])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    window.requestAnimationFrame(() => {
+      searchInputRef.current?.focus()
+    })
+  }, [searchOpen])
 
   const selectPage = (pageId: string) => {
     dispatch(setActivePageId(pageId))
@@ -96,6 +118,7 @@ export function NewTabLayout() {
   const searchField = (
     <div ref={searchWrapRef} className="relative ml-2 min-w-0 max-w-sm flex-1">
       <SearchInput
+        ref={searchInputRef}
         containerClassName="w-full"
         className="border-white/15 bg-black/40 text-white placeholder:text-white/40"
         placeholder="Search boards and links…"
@@ -169,7 +192,7 @@ export function NewTabLayout() {
           <button
             type="button"
             className="glass-rail-btn"
-            title="Search"
+            title={searchShortcutLabel}
             data-active={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
           >
@@ -191,17 +214,26 @@ export function NewTabLayout() {
           </NavLink>
           <NavLink
             to="/settings"
-            title="Settings"
-            className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
+            title={authUser.isGuest ? 'Sign in / Settings' : authUser.name}
+            className={({ isActive }) => cn('glass-rail-btn overflow-hidden', isActive && 'text-white')}
           >
-            <Settings className="h-4 w-4" />
+            {authUser.picture ? (
+              <img
+                src={authUser.picture}
+                alt=""
+                className="h-5 w-5 rounded-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <Settings className="h-4 w-4" />
+            )}
           </NavLink>
         </aside>
       ) : (
         <button
           type="button"
           className="glass-rail-btn fixed right-4 top-4 z-30"
-          title="Search"
+          title={searchShortcutLabel}
           data-active={searchOpen}
           onClick={() => setSearchOpen((v) => !v)}
         >

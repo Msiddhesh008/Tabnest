@@ -93,13 +93,29 @@ export function DashboardLayout() {
 
         <div className={cn('border-t border-border/60 p-3', collapsed && 'flex justify-center')}>
           {!collapsed ? (
-            <div className="rounded-xl bg-secondary/70 px-3 py-2">
-              <p className="text-sm font-medium">{user.name}</p>
-              <p className="text-xs text-muted-foreground">Local guest mode</p>
+            <div className="flex items-center gap-3 rounded-xl bg-secondary/70 px-3 py-2">
+              {user.picture ? (
+                <img
+                  src={user.picture}
+                  alt=""
+                  className="h-8 w-8 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : null}
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{user.name}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {user.isGuest ? 'Local guest mode' : user.email || 'Signed in'}
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
-              {user.name.slice(0, 1).toUpperCase()}
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold">
+              {user.picture ? (
+                <img src={user.picture} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                user.name.slice(0, 1).toUpperCase()
+              )}
             </div>
           )}
         </div>

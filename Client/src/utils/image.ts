@@ -1,6 +1,9 @@
 const MAX_WIDTH = 1920
+const THUMB_MAX_WIDTH = 480
 const JPEG_QUALITY = 0.72
+const THUMB_JPEG_QUALITY = 0.7
 const MAX_BYTES = 1.8 * 1024 * 1024
+const THUMB_MAX_BYTES = 180 * 1024
 
 /** Compress an image File to a JPEG data URL suitable for local persistence. */
 export async function compressImageFile(file: File): Promise<string> {
@@ -10,7 +13,21 @@ export async function compressImageFile(file: File): Promise<string> {
 
   const objectUrl = URL.createObjectURL(file)
   try {
-    return await compressImageSrc(objectUrl)
+    return await compressImageSrc(objectUrl, MAX_WIDTH, JPEG_QUALITY, MAX_BYTES)
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+/** Smaller JPEG data URL for gallery thumbnails. */
+export async function compressImageFileToThumb(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Please choose an image file')
+  }
+
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    return await compressImageSrc(objectUrl, THUMB_MAX_WIDTH, THUMB_JPEG_QUALITY, THUMB_MAX_BYTES)
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
@@ -25,9 +42,14 @@ export async function compressImageUrl(url: string, filename = 'theme.jpg'): Pro
   return compressImageFile(file)
 }
 
-async function compressImageSrc(src: string): Promise<string> {
+async function compressImageSrc(
+  src: string,
+  maxWidth: number,
+  qualityStart: number,
+  maxBytes: number,
+): Promise<string> {
   const image = await loadImage(src)
-  const scale = Math.min(1, MAX_WIDTH / image.width)
+  const scale = Math.min(1, maxWidth / image.width)
   const width = Math.max(1, Math.round(image.width * scale))
   const height = Math.max(1, Math.round(image.height * scale))
 
@@ -38,14 +60,14 @@ async function compressImageSrc(src: string): Promise<string> {
   if (!ctx) throw new Error('Could not process image')
   ctx.drawImage(image, 0, 0, width, height)
 
-  let quality = JPEG_QUALITY
+  let quality = qualityStart
   let dataUrl = canvas.toDataURL('image/jpeg', quality)
-  while (estimateBytes(dataUrl) > MAX_BYTES && quality > 0.4) {
+  while (estimateBytes(dataUrl) > maxBytes && quality > 0.4) {
     quality -= 0.08
     dataUrl = canvas.toDataURL('image/jpeg', quality)
   }
 
-  if (estimateBytes(dataUrl) > MAX_BYTES) {
+  if (estimateBytes(dataUrl) > maxBytes) {
     throw new Error('Image is too large even after compression. Try a smaller photo.')
   }
 
