@@ -1,7 +1,6 @@
 import { StorageService, type TabnestBackup } from '@/services/storage/storage.service'
 
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'http://localhost:3001'
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
 
 export interface SyncPushResult {
   ok: boolean

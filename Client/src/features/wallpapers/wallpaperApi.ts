@@ -2,8 +2,7 @@ import { api } from '@/services/api'
 import type { ThemePreset } from '@/data/themes'
 import type { LocalStorageBaseQueryError } from '@/services/localStorageBaseQuery'
 
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'http://localhost:3001'
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') 
 
 export type WallpaperPreset = ThemePreset & { slug?: string; order?: number }
 
