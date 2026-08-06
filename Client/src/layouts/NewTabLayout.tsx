@@ -46,6 +46,7 @@ export function NewTabLayout() {
 
   const isHomeRoute = location.pathname === '/' || location.pathname === ''
   const isDockView = (settings?.tabView ?? 'default') === 'dock'
+  const isNeumorph = (settings?.uiStyle ?? 'glass') === 'neumorph'
   const showResults = searchOpen && globalSearch.trim().length > 0
   const isMac =
     typeof navigator !== 'undefined' &&
@@ -120,7 +121,11 @@ export function NewTabLayout() {
       <SearchInput
         ref={searchInputRef}
         containerClassName="w-full"
-        className="border-white/15 bg-black/40 text-white placeholder:text-white/40"
+        className={
+          isNeumorph
+            ? 'neu-search border-transparent text-[var(--neu-text)] placeholder:text-[var(--neu-muted)]'
+            : 'border-white/15 bg-black/40 text-white placeholder:text-white/40'
+        }
         placeholder="Search boards and links…"
         value={globalSearch}
         autoFocus
@@ -134,9 +139,12 @@ export function NewTabLayout() {
   )
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden text-white">
+    <div className={cn('relative min-h-screen overflow-x-hidden', isNeumorph ? 'text-[var(--neu-text)]' : 'text-white')}>
       <div
-        className="pointer-events-none fixed inset-0 z-0 bg-[#0a0a0a]"
+        className={cn(
+          'pointer-events-none fixed inset-0 z-0',
+          isNeumorph ? 'bg-[var(--neu-surface,#2a2a2e)]' : 'bg-[#0a0a0a]',
+        )}
         style={
           backgroundImage
             ? {
@@ -144,16 +152,32 @@ export function NewTabLayout() {
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }
-            : {
-                backgroundImage:
-                  'radial-gradient(900px 500px at 20% 10%, rgb(80 20 20 / 0.45), transparent), radial-gradient(700px 400px at 80% 90%, rgb(40 10 10 / 0.5), transparent)',
-              }
+            : isNeumorph
+              ? undefined
+              : {
+                  backgroundImage:
+                    'radial-gradient(900px 500px at 20% 10%, rgb(80 20 20 / 0.45), transparent), radial-gradient(700px 400px at 80% 90%, rgb(40 10 10 / 0.5), transparent)',
+                }
         }
       />
-      <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-black/55 via-black/25 to-black/60" />
+      <div
+        className={cn(
+          'pointer-events-none fixed inset-0 z-0',
+          isNeumorph
+            ? backgroundImage
+              ? 'bg-[var(--neu-surface)]/72'
+              : 'bg-transparent'
+            : 'bg-gradient-to-b from-black/55 via-black/25 to-black/60',
+        )}
+      />
 
       {!isDockView ? (
-        <header className="relative z-20 flex items-center gap-2 border-b border-white/10 bg-black/50 px-4 py-3 backdrop-blur-md">
+        <header
+          className={cn(
+            'neu-topbar relative z-20 flex items-center gap-2 px-4 py-3',
+            !isNeumorph && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
+          )}
+        >
           <div className="flex max-w-[70vw] items-center gap-2 overflow-x-auto">
             {pages.map((page) => {
               const isActive = isHomeRoute && page.id === activePageId
@@ -182,7 +206,12 @@ export function NewTabLayout() {
           {searchOpen ? searchField : null}
         </header>
       ) : searchOpen ? (
-        <header className="relative z-20 flex items-center gap-2 border-b border-white/10 bg-black/50 px-4 py-3 backdrop-blur-md">
+        <header
+          className={cn(
+            'neu-topbar relative z-20 flex items-center gap-2 px-4 py-3',
+            !isNeumorph && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
+          )}
+        >
           {searchField}
         </header>
       ) : null}
@@ -201,21 +230,23 @@ export function NewTabLayout() {
           <NavLink
             to="/todos"
             title="Todos"
-            className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
+            className={({ isActive }) => cn('glass-rail-btn', isActive && 'active')}
           >
             <CheckSquare className="h-4 w-4" />
           </NavLink>
           <NavLink
             to="/notes"
             title="Notes"
-            className={({ isActive }) => cn('glass-rail-btn', isActive && 'text-white')}
+            className={({ isActive }) => cn('glass-rail-btn', isActive && 'active')}
           >
             <StickyNote className="h-4 w-4" />
           </NavLink>
           <NavLink
             to="/settings"
             title={authUser.isGuest ? 'Sign in / Settings' : authUser.name}
-            className={({ isActive }) => cn('glass-rail-btn overflow-hidden', isActive && 'text-white')}
+            className={({ isActive }) =>
+              cn('glass-rail-btn overflow-hidden', isActive && 'active')
+            }
           >
             {authUser.picture ? (
               <img

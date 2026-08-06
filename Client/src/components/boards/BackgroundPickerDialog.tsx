@@ -206,10 +206,10 @@ export function BackgroundPickerDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="glass-panel max-h-[90vh] overflow-y-auto border-white/15 text-white sm:max-w-md">
+        <DialogContent className="glass-panel max-h-[90vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Background</DialogTitle>
-            <DialogDescription className="text-white/60">
+            <DialogDescription>
               Pick a starter wallpaper or upload your own.
               {isAdmin ? ' Admin: add/delete gallery images below.' : ''}
             </DialogDescription>
@@ -226,7 +226,7 @@ export function BackgroundPickerDialog({
               }}
             >
               {!backgroundImage ? (
-                <div className="flex h-full flex-col items-center justify-center gap-2 text-white/50">
+                <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
                   <ImageIcon className="h-8 w-8" />
                   <span className="text-sm">No background yet</span>
                 </div>
@@ -239,13 +239,13 @@ export function BackgroundPickerDialog({
                 onClick={() => setExpanded((v) => !v)}
                 className="flex w-full items-center gap-2 px-3 py-2.5 text-left transition hover:bg-white/5"
               >
-                <span className="text-[11px] font-semibold tracking-wider text-white/55 uppercase">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Starter Wallpapers
                 </span>
-                <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white/70">
+                <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
                   {wallpapers.length}
                 </span>
-                <span className="ml-auto text-white/50">
+                <span className="ml-auto text-muted-foreground">
                   {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </span>
               </button>
@@ -256,10 +256,10 @@ export function BackgroundPickerDialog({
                 style={{ maxHeight: expanded ? EXPANDED_MAX : COLLAPSED_MAX }}
               >
                 {galleryLoading && !remoteWallpapers ? (
-                  <p className="px-1 py-4 text-center text-xs text-white/50">Loading gallery…</p>
+                  <p className="px-1 py-4 text-center text-xs text-muted-foreground">Loading gallery…</p>
                 ) : null}
                 {galleryError && (!remoteWallpapers || remoteWallpapers.length === 0) ? (
-                  <p className="px-1 pt-2 text-center text-[11px] text-white/45">
+                  <p className="px-1 pt-2 text-center text-[11px] text-muted-foreground">
                     Using offline presets (API unavailable)
                   </p>
                 ) : null}
@@ -286,7 +286,7 @@ export function BackgroundPickerDialog({
                             className="block aspect-[16/10] w-full bg-cover bg-center"
                             style={{ backgroundImage: `url(${theme.thumb})` }}
                           />
-                          <span className="block truncate px-2 py-1.5 text-xs font-medium text-white/85">
+                          <span className="block truncate px-2 py-1.5 text-xs font-medium text-muted-foreground">
                             {theme.name}
                           </span>
                         </button>
@@ -341,7 +341,7 @@ export function BackgroundPickerDialog({
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full gap-1.5 border-white/20 bg-transparent text-white hover:bg-white/10"
+                      className="w-full gap-1.5 border-white/20 bg-transparent text-foreground hover:bg-white/10"
                       disabled={busy || !authToken}
                       onClick={() => adminFileInputRef.current?.click()}
                     >
@@ -363,7 +363,7 @@ export function BackgroundPickerDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full border-white/20 bg-transparent text-white hover:bg-white/10"
+                  className="w-full border-white/20 bg-transparent text-foreground hover:bg-white/10"
                   onClick={handleMoreWallpapers}
                 >
                   More Wallpapers
@@ -373,10 +373,10 @@ export function BackgroundPickerDialog({
 
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2">
               <div>
-                <Label htmlFor="accent-auto" className="text-white">
+                <Label htmlFor="accent-auto" className="text-foreground">
                   Accent from image
                 </Label>
-                <p className="text-xs text-white/50">Auto-pick when you upload or pick a theme</p>
+                <p className="text-xs text-muted-foreground">Auto-pick when you upload or pick a theme</p>
               </div>
               <Switch
                 id="accent-auto"
@@ -390,12 +390,12 @@ export function BackgroundPickerDialog({
             {adminMessage ? <p className="text-sm text-emerald-300">{adminMessage}</p> : null}
             {error ? <p className="text-sm text-red-300">{error}</p> : null}
             {!user.isGuest && !isAdmin ? (
-              <p className="text-[11px] text-white/40">
+              <p className="text-[11px] text-muted-foreground">
                 Signed in as {user.email || 'unknown'} — gallery admin tools are hidden.
               </p>
             ) : null}
             {user.isGuest ? (
-              <p className="text-[11px] text-white/40">
+              <p className="text-[11px] text-muted-foreground">
                 Sign in with Google (admin account) in Settings to manage the gallery.
               </p>
             ) : null}

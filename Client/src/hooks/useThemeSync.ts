@@ -20,6 +20,7 @@ export function useThemeSync() {
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('dark', resolvedTheme === 'dark')
+    root.classList.toggle('neumorph', (settings?.uiStyle ?? 'glass') === 'neumorph')
 
     const accent = settings?.accentColor ?? '#B91C1C'
     const channels = hexToRgbChannels(accent)
@@ -33,7 +34,7 @@ export function useThemeSync() {
     root.style.setProperty('--ring', `rgb(${channels})`)
     root.style.setProperty('--glass-tint', `rgb(${channels} / 0.28)`)
     applyAccentFavicon(accent)
-  }, [resolvedTheme, settings?.accentColor])
+  }, [resolvedTheme, settings?.accentColor, settings?.uiStyle])
 
   useEffect(() => {
     if (settings?.theme !== 'system') return

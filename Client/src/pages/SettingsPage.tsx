@@ -39,7 +39,7 @@ import { signInWithGoogle, signOutLocal } from '@/services/googleAuth'
 import { isAdminEmail } from '@/utils/admin'
 import { compressImageFile, compressImageFileToThumb } from '@/utils/image'
 import { hexLuminance } from '@/utils/color'
-import type { AccentMode, BoardLayoutMode, DockSize, TabViewMode, ThemeMode } from '@/types'
+import type { AccentMode, BoardLayoutMode, DockSize, TabViewMode, ThemeMode, UiStyle } from '@/types'
 
 const ACCENTS = [
   '#FFFFFF',
@@ -261,7 +261,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl text-white">
+    <div className="neu-page mx-auto max-w-3xl">
       <PageHeader
         title="Settings"
         description="Background, accent, and profile for your New Tab nest."
@@ -270,7 +270,7 @@ export default function SettingsPage() {
       <div className="grid gap-4">
         <GlassPanel className="p-5">
           <h2 className="text-base font-semibold">Background & accent</h2>
-          <p className="mt-1 text-sm text-white/60">
+          <p className="mt-1 text-sm text-muted-foreground">
             Upload a photo and optionally sync the accent color from it.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -326,10 +326,10 @@ export default function SettingsPage() {
                 value={settings.theme}
                 onValueChange={(value) => void updateSettings({ theme: value as ThemeMode })}
               >
-                <SelectTrigger className="border-white/15 bg-black/35 text-white">
+                <SelectTrigger className="glass-panel">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="glass-panel border-white/15 text-white">
+                <SelectContent className="glass-panel">
                   <SelectItem value="dark">Dark</SelectItem>
                   <SelectItem value="light">Light</SelectItem>
                   <SelectItem value="system">System</SelectItem>
@@ -344,10 +344,10 @@ export default function SettingsPage() {
                   void updateSettings({ tabView: value as TabViewMode })
                 }
               >
-                <SelectTrigger className="border-white/15 bg-black/35 text-white">
+                <SelectTrigger className="glass-panel">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="glass-panel border-white/15 text-white">
+                <SelectContent className="glass-panel">
                   <SelectItem value="default">Default</SelectItem>
                   <SelectItem value="dock">Dock</SelectItem>
                 </SelectContent>
@@ -361,10 +361,10 @@ export default function SettingsPage() {
                   void updateSettings({ dockSize: value as DockSize })
                 }
               >
-                <SelectTrigger className="border-white/15 bg-black/35 text-white">
+                <SelectTrigger className="glass-panel">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="glass-panel border-white/15 text-white">
+                <SelectContent className="glass-panel">
                   <SelectItem value="small">Small</SelectItem>
                   <SelectItem value="medium">Medium</SelectItem>
                   <SelectItem value="large">Large</SelectItem>
@@ -379,15 +379,31 @@ export default function SettingsPage() {
                   void updateSettings({ boardLayout: value as BoardLayoutMode })
                 }
               >
-                <SelectTrigger className="border-white/15 bg-black/35 text-white">
+                <SelectTrigger className="glass-panel">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="glass-panel border-white/15 text-white">
+                <SelectContent className="glass-panel">
                   <SelectItem value="kanban">Kanban</SelectItem>
                   <SelectItem value="folder">Folder</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/30 px-3 py-3 sm:max-w-lg">
+            <div>
+              <Label htmlFor="ui-style-neu">Neumorphism</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Soft embossed surfaces. Turns off anytime — glass stays default.
+              </p>
+            </div>
+            <Switch
+              id="ui-style-neu"
+              checked={(settings.uiStyle ?? 'glass') === 'neumorph'}
+              onCheckedChange={(checked) =>
+                void updateSettings({ uiStyle: (checked ? 'neumorph' : 'glass') as UiStyle })
+              }
+              disabled={saving}
+            />
           </div>
         </GlassPanel>
 
@@ -408,7 +424,7 @@ export default function SettingsPage() {
             )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-white/60">
+              <p className="truncate text-xs text-muted-foreground">
                 {user.isGuest
                   ? 'Local guest mode'
                   : user.email || 'Signed in'}
@@ -451,7 +467,7 @@ export default function SettingsPage() {
         {isAdmin ? (
           <GlassPanel className="p-5">
             <h2 className="text-base font-semibold">Wallpapers</h2>
-            <p className="mt-1 text-sm text-white/60">
+            <p className="mt-1 text-sm text-muted-foreground">
               Add or remove images in the public gallery. Everyone sees them in the background
               picker.
             </p>
@@ -488,13 +504,13 @@ export default function SettingsPage() {
             </div>
 
             <div className="mt-5 space-y-2">
-              <p className="text-[11px] font-semibold tracking-wider text-white/55 uppercase">
+              <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Gallery ({adminWallpapers.length})
               </p>
               {adminWallpapersLoading ? (
-                <p className="text-xs text-white/50">Loading…</p>
+                <p className="text-xs text-muted-foreground">Loading…</p>
               ) : adminWallpapers.length === 0 ? (
-                <p className="text-xs text-white/50">No wallpapers yet.</p>
+                <p className="text-xs text-muted-foreground">No wallpapers yet.</p>
               ) : (
                 <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
                   {adminWallpapers.map((item) => (
@@ -506,7 +522,7 @@ export default function SettingsPage() {
                         className="h-12 w-20 shrink-0 rounded-lg bg-cover bg-center"
                         style={{ backgroundImage: `url(${item.thumb})` }}
                       />
-                      <p className="min-w-0 flex-1 truncate text-sm text-white/85">{item.name}</p>
+                      <p className="min-w-0 flex-1 truncate text-sm text-foreground">{item.name}</p>
                       <Button
                         type="button"
                         size="icon"
@@ -533,7 +549,7 @@ export default function SettingsPage() {
 
         <GlassPanel className="p-5">
           <h2 className="text-base font-semibold">Cloud sync</h2>
-          <p className="mt-1 text-sm text-white/60">
+          <p className="mt-1 text-sm text-muted-foreground">
             Keep using Tabnest locally. Sync uploads this device’s data to your account; Restore
             replaces local data with the cloud copy. Requires Google Sign-In.
           </p>
@@ -556,7 +572,7 @@ export default function SettingsPage() {
             </Button>
           </div>
           {user.isGuest ? (
-            <p className="mt-3 text-sm text-white/50">Sign in above to enable cloud sync.</p>
+            <p className="mt-3 text-sm text-muted-foreground">Sign in above to enable cloud sync.</p>
           ) : null}
           {syncMessage ? <p className="mt-3 text-sm text-emerald-300">{syncMessage}</p> : null}
           {syncError ? <p className="mt-3 text-sm text-red-300">{syncError}</p> : null}
@@ -564,7 +580,7 @@ export default function SettingsPage() {
 
         <GlassPanel className="p-5">
           <h2 className="text-base font-semibold">Backup & migrate</h2>
-          <p className="mt-1 text-sm text-white/60">
+          <p className="mt-1 text-sm text-muted-foreground">
             Export all pages, boards, links, todos, notes, settings, and background to a JSON
             file. Import it on another PC after loading the extension.
           </p>

@@ -44,17 +44,20 @@ function DockIconFace({
   label,
   children,
   className,
+  active,
 }: {
   label: string
   children: ReactNode
   className?: string
+  active?: boolean
 }) {
   return (
     <span
       className={cn(
-        'flex h-full w-full items-center justify-center rounded-[22%] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_4px_14px_rgb(0_0_0/0.35)]',
+        'dock-icon-face flex h-full w-full items-center justify-center rounded-[22%] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_4px_14px_rgb(0_0_0/0.35)]',
         className,
       )}
+      data-active={active ? 'true' : undefined}
       aria-hidden
     >
       {children}
@@ -146,6 +149,7 @@ function DockPageIcon({
             >
               <DockIconFace
                 label={page.name}
+                active={isActive}
                 className={cn(
                   'bg-gradient-to-br from-white/25 to-white/5',
                   isActive && 'ring-2 ring-white/50',
@@ -162,7 +166,7 @@ function DockPageIcon({
             </span>
             <span
               className={cn(
-                'pointer-events-none absolute bottom-0 h-1 w-1 rounded-full bg-white/85 transition-opacity',
+                'dock-active-dot pointer-events-none absolute bottom-0 h-1 w-1 rounded-full bg-white/85 transition-opacity',
                 isActive ? 'opacity-100' : 'opacity-0',
               )}
             />
@@ -258,13 +262,13 @@ function DockActionButton({
           transformOrigin: 'bottom center',
         }}
       >
-        <DockIconFace label={label} className={faceClassName}>
+        <DockIconFace label={label} active={active} className={faceClassName}>
           {children}
         </DockIconFace>
       </span>
       <span
         className={cn(
-          'pointer-events-none absolute bottom-0 h-1 w-1 rounded-full bg-white/85 transition-opacity',
+          'dock-active-dot pointer-events-none absolute bottom-0 h-1 w-1 rounded-full bg-white/85 transition-opacity',
           active ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -461,6 +465,7 @@ export function PageDock({
                       >
                         <DockIconFace
                           label={label}
+                          active={isActive}
                           className={cn(
                             'bg-gradient-to-br from-white/20 to-black/30',
                             isActive && 'ring-2 ring-white/45',
@@ -471,7 +476,7 @@ export function PageDock({
                       </span>
                       <span
                         className={cn(
-                          'pointer-events-none absolute bottom-0 h-1 w-1 rounded-full bg-white/85 transition-opacity',
+                          'dock-active-dot pointer-events-none absolute bottom-0 h-1 w-1 rounded-full bg-white/85 transition-opacity',
                           isActive ? 'opacity-100' : 'opacity-0',
                         )}
                       />

@@ -12,6 +12,9 @@ export type DockSize = 'small' | 'medium' | 'large'
 
 export type BoardLayoutMode = 'kanban' | 'folder'
 
+/** Surface style: current glass look, or soft neumorphism. */
+export type UiStyle = 'glass' | 'neumorph'
+
 export interface ListItem {
   id: string
   text: string
@@ -77,6 +80,7 @@ export interface AppSettings {
   dockSize: DockSize
   boardLayout: BoardLayoutMode
   dashboardLayout: 'grid' | 'compact'
+  uiStyle: UiStyle
   showBookmarksWidget: boolean
   showTodosWidget: boolean
   showNotesWidget: boolean

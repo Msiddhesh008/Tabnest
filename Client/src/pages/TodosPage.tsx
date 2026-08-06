@@ -58,7 +58,7 @@ export default function TodosPage() {
   }, [todos, filter, query])
 
   return (
-    <div className="mx-auto max-w-3xl text-white">
+    <div className="neu-page mx-auto max-w-3xl">
       <PageHeader
         title="Todos"
         description="Track what needs attention today."
@@ -78,6 +78,7 @@ export default function TodosPage() {
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SearchInput
           containerClassName="sm:max-w-sm"
+          className="neu-search"
           placeholder="Filter todos…"
           value={search}
           onChange={(e) => dispatch(setTodoSearch(e.target.value))}
@@ -86,7 +87,7 @@ export default function TodosPage() {
           value={filter}
           onValueChange={(value) => dispatch(setTodoFilter(value as TodoFilter))}
         >
-          <TabsList>
+          <TabsList className="neu-tabs">
             <TabsTrigger value="all">All</TabsTrigger>
             <TabsTrigger value="active">Active</TabsTrigger>
             <TabsTrigger value="completed">Done</TabsTrigger>

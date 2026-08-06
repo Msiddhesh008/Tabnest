@@ -42,10 +42,8 @@ export function PageTab({
     <>
       <div
         className={cn(
-          'group/tab flex shrink-0 overflow-hidden rounded-xl',
-          isActive
-            ? 'bg-primary text-primary-foreground'
-            : 'bg-white/10 text-white',
+          'page-tab group/tab flex shrink-0 overflow-hidden rounded-xl',
+          isActive ? 'page-tab--active bg-primary text-primary-foreground' : 'bg-white/10 text-white',
         )}
         {...(isActive ? { [PAGE_TARGET_ATTR]: page.id } : {})}
       >

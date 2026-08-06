@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   dockSize: 'medium',
   boardLayout: 'kanban',
   dashboardLayout: 'grid',
+  uiStyle: 'glass',
   showBookmarksWidget: true,
   showTodosWidget: true,
   showNotesWidget: true,

@@ -173,4 +173,418 @@
     filter: blur(8px);
     z-index: -1;
   }
+
+  /* Neumorphism — opt-in via html.neumorph; glass remains default */
+  html.neumorph {
+    --neu-surface: #e8ecf1;
+    --neu-shadow-dark: #b8c0cc;
+    --neu-shadow-light: #ffffff;
+    --neu-text: #2d343f;
+    --neu-muted: rgb(45 52 63 / 0.62);
+    --background: #e8ecf1;
+    --foreground: #2d343f;
+    --card: #e8ecf1;
+    --card-foreground: #2d343f;
+    --popover: #e8ecf1;
+    --popover-foreground: #2d343f;
+    --secondary: #dde3ea;
+    --secondary-foreground: #2d343f;
+    --muted: #dde3ea;
+    --muted-foreground: rgb(45 52 63 / 0.62);
+    --accent: #dde3ea;
+    --accent-foreground: #2d343f;
+    --border: rgb(45 52 63 / 0.08);
+    --input: transparent;
+  }
+
+  html.neumorph.dark {
+    --neu-surface: #2a2a2e;
+    --neu-shadow-dark: #1a1a1c;
+    --neu-shadow-light: #3a3a40;
+    --neu-text: #f0f0f2;
+    --neu-muted: rgb(240 240 242 / 0.58);
+    --background: #2a2a2e;
+    --foreground: #f0f0f2;
+    --card: #2a2a2e;
+    --card-foreground: #f0f0f2;
+    --popover: #2a2a2e;
+    --popover-foreground: #f0f0f2;
+    --secondary: #323238;
+    --secondary-foreground: #f0f0f2;
+    --muted: #323238;
+    --muted-foreground: rgb(240 240 242 / 0.58);
+    --accent: #323238;
+    --accent-foreground: #f0f0f2;
+    --border: rgb(255 255 255 / 0.06);
+    --input: transparent;
+  }
+
+  .neu-raised {
+    background: var(--neu-surface);
+    border: none;
+    box-shadow:
+      8px 8px 16px var(--neu-shadow-dark),
+      -8px -8px 16px var(--neu-shadow-light);
+  }
+
+  .neu-inset {
+    background: var(--neu-surface);
+    border: none;
+    box-shadow:
+      inset 4px 4px 8px var(--neu-shadow-dark),
+      inset -4px -4px 8px var(--neu-shadow-light);
+  }
+
+  html.neumorph .glass-panel,
+  html.neumorph .glass-folder,
+  html.neumorph .glass-folder-tab,
+  html.neumorph .glass-rail-btn,
+  html.neumorph .page-dock {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--neu-surface);
+    border: none;
+    color: var(--neu-text);
+    box-shadow:
+      8px 8px 16px var(--neu-shadow-dark),
+      -8px -8px 16px var(--neu-shadow-light);
+  }
+
+  html.neumorph .glass-folder-tab {
+    box-shadow:
+      4px 4px 8px var(--neu-shadow-dark),
+      -4px -4px 8px var(--neu-shadow-light);
+  }
+
+  html.neumorph .glass-rail-btn {
+    color: var(--neu-text);
+  }
+
+  /* Active / pressed: same neu base, inset only — no primary fill */
+  html.neumorph .glass-rail-btn:hover {
+    color: var(--neu-text);
+    background: var(--neu-surface);
+    box-shadow:
+      4px 4px 10px var(--neu-shadow-dark),
+      -4px -4px 10px var(--neu-shadow-light);
+  }
+
+  html.neumorph .glass-rail-btn[data-active='true'],
+  html.neumorph .glass-rail-btn.active {
+    color: var(--neu-text);
+    background: var(--neu-surface) !important;
+    box-shadow:
+      inset 5px 5px 12px var(--neu-shadow-dark),
+      inset -5px -5px 12px var(--neu-shadow-light);
+  }
+
+  html.neumorph .page-dock::after {
+    display: none;
+  }
+
+  /* Hardcoded white text → readable on light neu surfaces */
+  html.neumorph .glass-panel,
+  html.neumorph .glass-folder,
+  html.neumorph .page-page,
+  html.neumorph .neu-page {
+    color: var(--neu-text);
+  }
+
+  /* Glass mode: neu-page wrappers still use light text */
+  html:not(.neumorph) .neu-page {
+    color: #fff;
+  }
+
+  html.neumorph .glass-panel .text-white,
+  html.neumorph .glass-folder .text-white,
+  html.neumorph .neu-page.text-white,
+  html.neumorph .neu-page .text-white,
+  html.neumorph .page-dock .text-white,
+  html.neumorph .glass-panel.text-white,
+  html.neumorph .w-full.text-white {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .glass-panel [class*='text-white/'],
+  html.neumorph .glass-folder [class*='text-white/'],
+  html.neumorph .neu-page [class*='text-white/'],
+  html.neumorph .glass-panel .text-muted-foreground,
+  html.neumorph .neu-page .text-muted-foreground {
+    color: var(--neu-muted) !important;
+  }
+
+  html.neumorph .glass-panel input,
+  html.neumorph .glass-panel textarea,
+  html.neumorph .glass-panel [data-slot='select-trigger'],
+  html.neumorph .glass-panel button[role='combobox'],
+  html.neumorph .neu-page input,
+  html.neumorph .neu-page textarea,
+  html.neumorph .neu-page button[role='combobox'],
+  html.neumorph .neu-search,
+  html.neumorph input,
+  html.neumorph textarea {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    border-color: transparent !important;
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    box-shadow:
+      inset 4px 4px 8px var(--neu-shadow-dark),
+      inset -4px -4px 8px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .neu-search::placeholder,
+  html.neumorph input::placeholder,
+  html.neumorph textarea::placeholder,
+  html.neumorph .glass-panel input::placeholder,
+  html.neumorph .glass-panel textarea::placeholder {
+    color: var(--neu-muted) !important;
+  }
+
+  /* Deeper inset when focused / select open */
+  html.neumorph input:focus,
+  html.neumorph input:focus-visible,
+  html.neumorph textarea:focus,
+  html.neumorph textarea:focus-visible,
+  html.neumorph .neu-search:focus,
+  html.neumorph .neu-search:focus-visible,
+  html.neumorph button[role='combobox'][data-state='open'],
+  html.neumorph button[role='combobox']:focus,
+  html.neumorph button[role='combobox']:focus-visible {
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    box-shadow:
+      inset 6px 6px 14px var(--neu-shadow-dark),
+      inset -6px -6px 14px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .neu-topbar {
+    background: var(--neu-surface) !important;
+    border-bottom: none !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow:
+      0 8px 20px var(--neu-shadow-dark),
+      0 -2px 8px var(--neu-shadow-light);
+    color: var(--neu-text);
+  }
+
+  /* ——— Buttons: raised neu base (not primary fill) ——— */
+  html.neumorph button.bg-primary,
+  html.neumorph a.bg-primary,
+  html.neumorph button[class*='bg-primary'],
+  html.neumorph button.bg-secondary,
+  html.neumorph button[class*='bg-secondary'],
+  html.neumorph button[class*='bg-card'],
+  html.neumorph button.text-primary-foreground:not([class*='destructive']) {
+    background: var(--neu-surface) !important;
+    background-image: none !important;
+    color: var(--neu-text) !important;
+    border-color: transparent !important;
+    box-shadow:
+      6px 6px 12px var(--neu-shadow-dark),
+      -6px -6px 12px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph button.bg-primary:hover,
+  html.neumorph button[class*='bg-primary']:hover,
+  html.neumorph button.bg-secondary:hover,
+  html.neumorph button[class*='bg-card']:hover,
+  html.neumorph button.text-primary-foreground:not([class*='destructive']):hover {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      4px 4px 10px var(--neu-shadow-dark),
+      -4px -4px 10px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph button.bg-primary:active,
+  html.neumorph button[class*='bg-primary']:active,
+  html.neumorph button.bg-secondary:active,
+  html.neumorph button[class*='bg-card']:active,
+  html.neumorph button.text-primary-foreground:not([class*='destructive']):active {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 5px 5px 12px var(--neu-shadow-dark),
+      inset -5px -5px 12px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph button[class*='destructive'],
+  html.neumorph button.bg-destructive {
+    background: var(--destructive) !important;
+    color: #fff !important;
+    box-shadow:
+      4px 4px 10px var(--neu-shadow-dark),
+      -2px -2px 6px var(--neu-shadow-light) !important;
+  }
+
+  /* ——— Portals: Select / Dropdown / Dialog ——— */
+  html.neumorph [data-radix-select-content],
+  html.neumorph [data-radix-dropdown-menu-content],
+  html.neumorph [role='listbox'],
+  html.neumorph [role='menu'],
+  html.neumorph [role='dialog'].glass-panel,
+  html.neumorph [role='dialog'] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow:
+      10px 10px 24px var(--neu-shadow-dark),
+      -8px -8px 20px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph [data-radix-select-content] .text-white,
+  html.neumorph [data-radix-dropdown-menu-content] .text-white,
+  html.neumorph [role='dialog'] .text-white,
+  html.neumorph [role='dialog'].text-white,
+  html.neumorph [data-radix-select-content][class*='text-white'],
+  html.neumorph [role='dialog'][class*='text-white'] {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph [data-radix-select-content] [class*='text-white/'],
+  html.neumorph [data-radix-dropdown-menu-content] [class*='text-white/'],
+  html.neumorph [role='dialog'] [class*='text-white/'],
+  html.neumorph [role='dialog'] .text-muted-foreground {
+    color: var(--neu-muted) !important;
+  }
+
+  html.neumorph [data-radix-select-item]:focus,
+  html.neumorph [data-radix-dropdown-menu-item]:focus,
+  html.neumorph [role='option']:focus,
+  html.neumorph [data-highlighted] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark),
+      inset -3px -3px 6px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph [role='dialog'] h2,
+  html.neumorph [role='dialog'] h3,
+  html.neumorph [role='dialog'] label {
+    color: var(--neu-text) !important;
+  }
+
+  /* Page tabs */
+  html.neumorph .page-tab {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      5px 5px 10px var(--neu-shadow-dark),
+      -5px -5px 10px var(--neu-shadow-light);
+  }
+
+  html.neumorph .page-tab:not(.page-tab--active) button {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .page-tab--active {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 5px 5px 12px var(--neu-shadow-dark),
+      inset -5px -5px 12px var(--neu-shadow-light);
+  }
+
+  html.neumorph .page-tab--active button {
+    color: var(--neu-text) !important;
+  }
+
+  /* Dock icon faces */
+  html.neumorph .dock-icon-face {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      5px 5px 10px var(--neu-shadow-dark),
+      -5px -5px 10px var(--neu-shadow-light);
+  }
+
+  html.neumorph .dock-icon-face[data-active='true'] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 5px 5px 12px var(--neu-shadow-dark),
+      inset -5px -5px 12px var(--neu-shadow-light);
+  }
+
+  html.neumorph .dock-icon-face[data-active='true'].ring-2,
+  html.neumorph .dock-icon-face.ring-2 {
+    --tw-ring-shadow: 0 0 #0000 !important;
+    box-shadow:
+      inset 5px 5px 12px var(--neu-shadow-dark),
+      inset -5px -5px 12px var(--neu-shadow-light) !important;
+  }
+
+  /* Kill primary gradients on dock faces in neu mode */
+  html.neumorph .dock-icon-face[class*='from-primary'],
+  html.neumorph .dock-icon-face[class*='to-primary'],
+  html.neumorph .dock-icon-face[class*='bg-gradient'] {
+    background: var(--neu-surface) !important;
+    background-image: none !important;
+  }
+
+  html.neumorph .dock-item .dock-active-dot {
+    background: var(--neu-text);
+  }
+
+  /* Settings / form chrome that used dark glass fills */
+  html.neumorph .neu-page [class*='bg-black/'],
+  html.neumorph .glass-panel [class*='bg-black/'] {
+    background: var(--neu-surface) !important;
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark),
+      inset -3px -3px 6px var(--neu-shadow-light);
+  }
+
+  html.neumorph .neu-page [class*='border-white/'],
+  html.neumorph .glass-panel [class*='border-white/'] {
+    border-color: transparent !important;
+  }
+
+  /* Filter tabs (Todos All/Active/Done) — inset track, raised active */
+  html.neumorph .neu-tabs {
+    background: var(--neu-surface) !important;
+    color: var(--neu-muted);
+    box-shadow:
+      inset 4px 4px 8px var(--neu-shadow-dark),
+      inset -4px -4px 8px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .neu-tabs [data-state='active'] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      4px 4px 8px var(--neu-shadow-dark),
+      -4px -4px 8px var(--neu-shadow-light) !important;
+  }
+
+  /* Todos / Notes cards — raised + readable text */
+  html.neumorph .neu-page .rounded-2xl.border.bg-card,
+  html.neumorph .neu-page [class*='bg-card'] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    box-shadow:
+      8px 8px 16px var(--neu-shadow-dark),
+      -8px -8px 16px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .neu-page .rounded-2xl.border.bg-card *,
+  html.neumorph .neu-page [class*='bg-card'] .text-white,
+  html.neumorph .neu-page [class*='bg-card'] h3,
+  html.neumorph .neu-page [class*='bg-card'] p {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .neu-page [class*='bg-card'] [class*='text-white/'],
+  html.neumorph .neu-page [class*='bg-card'] .text-muted-foreground {
+    color: var(--neu-muted) !important;
+  }
 }

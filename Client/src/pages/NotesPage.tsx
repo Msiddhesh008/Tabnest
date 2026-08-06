@@ -47,7 +47,7 @@ export default function NotesPage() {
   )
 
   return (
-    <div className="mx-auto max-w-5xl text-white">
+    <div className="neu-page mx-auto max-w-5xl">
       <PageHeader
         title="Notes"
         description="Capture ideas and keep them close."
@@ -66,6 +66,7 @@ export default function NotesPage() {
 
       <SearchInput
         containerClassName="mb-5 max-w-sm"
+        className="neu-search"
         placeholder="Filter notes…"
         value={search}
         onChange={(e) => dispatch(setNoteSearch(e.target.value))}
