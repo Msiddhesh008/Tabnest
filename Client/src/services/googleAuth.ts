@@ -1,9 +1,10 @@
 import type { AuthSession, AuthUser } from '@/features/auth/types'
 import { STORAGE_KEYS } from '@/services/storage/keys'
 
-const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') 
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
 
-const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || ''
+const GOOGLE_CLIENT_ID =
+  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || ''
 
 const SCOPES = [
   'openid',
@@ -13,7 +14,11 @@ const SCOPES = [
   'https://www.googleapis.com/auth/userinfo.profile',
 ].join(' ')
 
-function hasChromeIdentity(): boolean {
+const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
+
+let gsiLoadPromise: Promise<void> | null = null
+
+export function hasChromeIdentity(): boolean {
   return typeof chrome !== 'undefined' && Boolean(chrome.identity?.launchWebAuthFlow)
 }
 
@@ -23,26 +28,98 @@ function parseHashParams(url: string): URLSearchParams {
   return new URLSearchParams(hash || query)
 }
 
-/**
- * Get a Google OAuth access token via chrome.identity.launchWebAuthFlow.
- * Uses a Web application OAuth client + redirect https://<ext-id>.chromiumapp.org/
- */
-export async function getGoogleAccessToken(): Promise<string> {
+function requireClientId(): string {
   if (!GOOGLE_CLIENT_ID) {
     throw new Error(
       'Missing VITE_GOOGLE_CLIENT_ID. Add your Google OAuth Web client ID to Client/.env',
     )
   }
+  return GOOGLE_CLIENT_ID
+}
 
-  if (!hasChromeIdentity()) {
-    throw new Error('Google Sign-In requires the Tabnest Chrome extension (chrome.identity).')
+function loadGsiClient(): Promise<void> {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('Google Sign-In is only available in the browser'))
+  }
+  if (window.google?.accounts?.oauth2) {
+    return Promise.resolve()
+  }
+  if (gsiLoadPromise) return gsiLoadPromise
+
+  gsiLoadPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${GIS_SCRIPT_SRC}"]`)
+    if (existing) {
+      existing.addEventListener('load', () => resolve())
+      existing.addEventListener('error', () =>
+        reject(new Error('Failed to load Google Identity Services')),
+      )
+      if (window.google?.accounts?.oauth2) resolve()
+      return
+    }
+
+    const script = document.createElement('script')
+    script.src = GIS_SCRIPT_SRC
+    script.async = true
+    script.defer = true
+    script.onload = () => resolve()
+    script.onerror = () => {
+      gsiLoadPromise = null
+      reject(new Error('Failed to load Google Identity Services'))
+    }
+    document.head.appendChild(script)
+  })
+
+  return gsiLoadPromise
+}
+
+/** Web / Pages: Google Identity Services token client (popup). */
+async function getGoogleAccessTokenWeb(): Promise<string> {
+  const clientId = requireClientId()
+  await loadGsiClient()
+
+  const oauth2 = window.google?.accounts?.oauth2
+  if (!oauth2) {
+    throw new Error('Google Identity Services failed to initialize')
   }
 
-  // Do NOT use getAuthToken here — that requires a "Chrome Extension" OAuth client type.
-  // We use a Web client + launchWebAuthFlow.
+  return new Promise<string>((resolve, reject) => {
+    const client = oauth2.initTokenClient({
+      client_id: clientId,
+      scope: SCOPES,
+      prompt: 'select_account',
+      callback: (response) => {
+        if (response.error || !response.access_token) {
+          reject(
+            new Error(
+              response.error_description ||
+                response.error ||
+                'Google sign-in was cancelled or failed',
+            ),
+          )
+          return
+        }
+        resolve(response.access_token)
+      },
+      error_callback: (error) => {
+        reject(
+          new Error(
+            error.message ||
+              error.type ||
+              'Google sign-in popup was blocked or closed',
+          ),
+        )
+      },
+    })
+    client.requestAccessToken({ prompt: 'select_account' })
+  })
+}
+
+/** Extension: chrome.identity.launchWebAuthFlow + Web OAuth redirect. */
+async function getGoogleAccessTokenExtension(): Promise<string> {
+  const clientId = requireClientId()
   const redirectUri = chrome.identity.getRedirectURL()
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth')
-  authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID)
+  authUrl.searchParams.set('client_id', clientId)
   authUrl.searchParams.set('response_type', 'token')
   authUrl.searchParams.set('redirect_uri', redirectUri)
   authUrl.searchParams.set('scope', SCOPES)
@@ -79,7 +156,22 @@ export async function getGoogleAccessToken(): Promise<string> {
   return accessToken
 }
 
+/**
+ * Get a Google OAuth access token.
+ * Extension → chrome.identity; website / preview → GIS token client popup.
+ */
+export async function getGoogleAccessToken(): Promise<string> {
+  requireClientId()
+  if (hasChromeIdentity()) {
+    return getGoogleAccessTokenExtension()
+  }
+  return getGoogleAccessTokenWeb()
+}
+
 export async function exchangeGoogleToken(accessToken: string): Promise<AuthSession> {
+  if (!API_URL) {
+    throw new Error('Missing VITE_API_URL. Set your Tabnest API base URL in Client/.env')
+  }
   const res = await fetch(`${API_URL}/auth/google`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -96,6 +188,9 @@ export async function exchangeGoogleToken(accessToken: string): Promise<AuthSess
 }
 
 export async function fetchAuthMe(token: string): Promise<AuthUser> {
+  if (!API_URL) {
+    throw new Error('Missing VITE_API_URL')
+  }
   const res = await fetch(`${API_URL}/auth/me`, {
     headers: { Authorization: `Bearer ${token}` },
   })

@@ -35,7 +35,7 @@ import {
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { StorageService } from '@/services/storage/storage.service'
 import { pullCloudToLocal, pushLocalToCloud } from '@/services/cloudSync'
-import { signInWithGoogle, signOutLocal } from '@/services/googleAuth'
+import { signInWithGoogle, signOutLocal, hasChromeIdentity } from '@/services/googleAuth'
 import { isAdminEmail } from '@/utils/admin'
 import { compressImageFile, compressImageFileToThumb } from '@/utils/image'
 import { hexLuminance } from '@/utils/color'
@@ -449,7 +449,12 @@ export default function SettingsPage() {
             )}
           </div>
           {authError ? (
-            <p className="mt-3 text-sm text-red-300">{authError}</p>
+            <p className="mt-3 text-sm text-red-300 whitespace-pre-wrap">{authError}</p>
+          ) : null}
+          {user.isGuest && !hasChromeIdentity() ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Works in the Chrome extension and on the website (Google popup).
+            </p>
           ) : null}
           {user.isGuest ? (
             <div className="mt-4 max-w-md space-y-2">
