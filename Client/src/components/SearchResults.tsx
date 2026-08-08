@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  Calendar,
   CheckSquare,
   ExternalLink,
   Folder,
@@ -8,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useGetBookmarksQuery } from '@/features/bookmarks/bookmarkApi'
 import { useGetBookmarkGroupsQuery } from '@/features/bookmarkGroups/bookmarkGroupApi'
+import { useGetCalendarEventsQuery } from '@/features/calendar/calendarApi'
 import { useGetNotesQuery } from '@/features/notes/notesApi'
 import { useGetPagesQuery } from '@/features/pages/pageApi'
 import { useGetTodosQuery } from '@/features/todos/todoApi'
@@ -19,7 +21,7 @@ import { cn } from '@/utils/cn'
 
 const PER_SECTION = 8
 
-type ResultKind = 'link' | 'board' | 'todo' | 'note'
+type ResultKind = 'link' | 'board' | 'todo' | 'note' | 'event'
 
 interface SearchHit {
   id: string
@@ -55,17 +57,19 @@ export function SearchResults({ query, onClose, className }: SearchResultsProps)
   const { data: groups = [] } = useGetBookmarkGroupsQuery()
   const { data: todos = [] } = useGetTodosQuery()
   const { data: notes = [] } = useGetNotesQuery()
+  const { data: events = [] } = useGetCalendarEventsQuery()
   const { data: pages = [] } = useGetPagesQuery()
 
   const q = query.trim().toLowerCase()
 
-  const { links, boards, todoHits, noteHits } = useMemo(() => {
+  const { links, boards, todoHits, noteHits, eventHits } = useMemo(() => {
     if (!q) {
       return {
         links: [] as SearchHit[],
         boards: [] as SearchHit[],
         todoHits: [] as SearchHit[],
         noteHits: [] as SearchHit[],
+        eventHits: [] as SearchHit[],
       }
     }
 
@@ -139,8 +143,22 @@ export function SearchResults({ query, onClose, className }: SearchResultsProps)
         meta: n.content.slice(0, 48) || undefined,
       }))
 
-    return { links, boards, todoHits, noteHits }
-  }, [q, bookmarks, groups, todos, notes, pages])
+    const eventHits: SearchHit[] = events
+      .filter(
+        (e) =>
+          e.title.toLowerCase().includes(q) ||
+          (e.notes ?? '').toLowerCase().includes(q),
+      )
+      .slice(0, PER_SECTION)
+      .map((e) => ({
+        id: e.id,
+        kind: 'event' as const,
+        title: e.title,
+        meta: e.date,
+      }))
+
+    return { links, boards, todoHits, noteHits, eventHits }
+  }, [q, bookmarks, groups, todos, notes, events, pages])
 
   const clearAndClose = useCallback(() => {
     dispatch(setGlobalSearch(''))
@@ -169,12 +187,17 @@ export function SearchResults({ query, onClose, className }: SearchResultsProps)
       if (hit.kind === 'note') {
         navigate('/notes')
         clearAndClose()
+        return
+      }
+      if (hit.kind === 'event') {
+        navigate('/calendar')
+        clearAndClose()
       }
     },
     [clearAndClose, dispatch, navigate, updateSettings],
   )
 
-  const firstActionable = links[0] ?? boards[0] ?? todoHits[0] ?? noteHits[0]
+  const firstActionable = links[0] ?? boards[0] ?? todoHits[0] ?? noteHits[0] ?? eventHits[0]
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -190,6 +213,7 @@ export function SearchResults({ query, onClose, className }: SearchResultsProps)
     { label: 'Links', items: links },
     { label: 'Boards', items: boards },
     { label: 'Todos', items: todoHits },
+    { label: 'Events', items: eventHits },
     { label: 'Notes', items: noteHits },
   ].filter((s) => s.items.length > 0)
 
@@ -257,7 +281,9 @@ function ResultIcon({ hit }: { hit: SearchHit }) {
         ? Folder
         : hit.kind === 'todo'
           ? CheckSquare
-          : StickyNote
+          : hit.kind === 'event'
+            ? Calendar
+            : StickyNote
   return (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/10 text-white/70">
       <Icon className="h-3.5 w-3.5" />

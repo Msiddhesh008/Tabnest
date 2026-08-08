@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:pages": "tsc -b && BUILD_TARGET=pages vite build",
+    "build:all": "npm run build && npm run build:pages",
     "deploy:pages": "bash scripts/deploy-pages.sh",
     "lint": "oxlint",
     "preview": "vite preview"

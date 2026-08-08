@@ -63,7 +63,7 @@ export function ExpandedBoardOverlay({
           <motion.button
             type="button"
             aria-label="Close expanded board"
-            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+            className="expand-backdrop absolute inset-0 bg-black/55 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -114,7 +114,7 @@ export function ExpandedBoardOverlay({
             role="dialog"
             aria-modal="true"
             aria-label={expanded.group.name}
-            className="relative z-[52] w-full max-w-xl"
+            className="expand-dialog relative z-[52] w-full max-w-xl bg-transparent shadow-none"
             initial={
               reduced
                 ? { opacity: 0, scale: 0.96 }
@@ -147,15 +147,17 @@ export function ExpandedBoardOverlay({
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-9 w-9 rounded-full bg-black/40 text-white hover:bg-black/55"
+                className="glass-icon-btn h-9 w-9 shrink-0 rounded-full bg-black/40 text-white hover:bg-black/55"
                 title="Close"
                 onClick={onClose}
               >
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="max-h-[min(78vh,720px)] overflow-y-auto rounded-2xl shadow-2xl">
-              <GlassBoard board={expanded.group} items={expanded.items} />
+            <div className="expand-board-shell overflow-hidden rounded-3xl shadow-2xl">
+              <div className="max-h-[min(78vh,720px)] overflow-y-auto">
+                <GlassBoard board={expanded.group} items={expanded.items} />
+              </div>
             </div>
           </motion.div>
         </motion.div>

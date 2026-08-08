@@ -15,6 +15,9 @@ export type BoardLayoutMode = 'kanban' | 'folder'
 /** Surface style: current glass look, or soft neumorphism. */
 export type UiStyle = 'glass' | 'neumorph'
 
+/** Todos page layout: simple list or Eisenhower matrix. */
+export type TodoViewMode = 'list' | 'matrix'
+
 export interface ListItem {
   id: string
   text: string
@@ -58,6 +61,10 @@ export interface Todo {
   completed: boolean
   dueDate?: string | null
   priority: TodoPriority
+  /** Eisenhower: needs attention soon. Defaults false when missing. */
+  urgent?: boolean
+  /** Eisenhower: high-value work. Defaults false when missing. */
+  important?: boolean
   createdAt: string
   updatedAt: string
 }
@@ -66,6 +73,15 @@ export interface Note {
   id: string
   title: string
   content: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CalendarEvent {
+  id: string
+  title: string
+  date: string
+  notes?: string | null
   createdAt: string
   updatedAt: string
 }
@@ -81,6 +97,7 @@ export interface AppSettings {
   boardLayout: BoardLayoutMode
   dashboardLayout: 'grid' | 'compact'
   uiStyle: UiStyle
+  todoView: TodoViewMode
   showBookmarksWidget: boolean
   showTodosWidget: boolean
   showNotesWidget: boolean
@@ -155,6 +172,8 @@ export interface CreateTodoInput {
   title: string
   dueDate?: string | null
   priority?: TodoPriority
+  urgent?: boolean
+  important?: boolean
 }
 
 export interface UpdateTodoInput {
@@ -163,6 +182,8 @@ export interface UpdateTodoInput {
   completed?: boolean
   dueDate?: string | null
   priority?: TodoPriority
+  urgent?: boolean
+  important?: boolean
 }
 
 export interface CreateNoteInput {
@@ -174,6 +195,19 @@ export interface UpdateNoteInput {
   id: string
   title?: string
   content?: string
+}
+
+export interface CreateCalendarEventInput {
+  title: string
+  date: string
+  notes?: string | null
+}
+
+export interface UpdateCalendarEventInput {
+  id: string
+  title?: string
+  date?: string
+  notes?: string | null
 }
 
 export type UpdateSettingsInput = Partial<AppSettings>

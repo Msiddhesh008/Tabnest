@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  Calendar,
   CheckSquare,
   Home,
   Plus,
@@ -28,6 +29,7 @@ export function pageInitial(name: string): string {
 
 export const DOCK_APP_ICONS = {
   todos: CheckSquare,
+  calendar: Calendar,
   notes: StickyNote,
   settings: Settings,
   add: Plus,

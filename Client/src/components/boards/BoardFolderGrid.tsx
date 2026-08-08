@@ -149,13 +149,13 @@ function FolderTile({
                 style={accent ? { color: accent } : undefined}
               />
               {itemCount > 0 ? (
-                <span className="absolute bottom-2 right-2 rounded-md bg-black/35 px-1.5 py-0.5 text-[10px] font-medium text-white/85 backdrop-blur-md">
+                <span className="folder-count absolute bottom-2 right-2 rounded-md bg-black/35 px-1.5 py-0.5 text-[10px] font-medium text-white/85 backdrop-blur-md">
                   {itemCount}
                 </span>
               ) : null}
             </span>
           </span>
-          <span className="max-w-[7.5rem] truncate text-center text-sm font-medium text-white/90">
+          <span className="folder-tile-label max-w-[7.5rem] truncate text-center text-sm font-medium text-white/90">
             {group.name}
           </span>
         </motion.button>

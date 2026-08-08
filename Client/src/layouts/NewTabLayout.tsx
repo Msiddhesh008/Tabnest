@@ -9,6 +9,7 @@ import {
   Settings,
   StickyNote,
 } from 'lucide-react'
+import { CalendarDateIcon } from '@/components/CalendarDateIcon'
 import { BackgroundPickerDialog } from '@/components/boards/BackgroundPickerDialog'
 import { AddPageDialog } from '@/components/boards/AddPageDialog'
 import { PageDock } from '@/components/boards/PageDock'
@@ -26,6 +27,7 @@ import { selectActivePageId } from '@/features/pages/selectors'
 import { setActivePageId } from '@/features/pages/slice'
 import { useUpdateSettingsMutation } from '@/features/settings/settingsApi'
 import { cn } from '@/utils/cn'
+import { formatSyncTimeShort, getLastSyncMeta } from '@/utils/syncMeta'
 
 /** Minimal New Tab shell: background, page tabs or dock, right rail. */
 export function NewTabLayout() {
@@ -48,6 +50,9 @@ export function NewTabLayout() {
   const isDockView = (settings?.tabView ?? 'default') === 'dock'
   const isNeumorph = (settings?.uiStyle ?? 'glass') === 'neumorph'
   const showResults = searchOpen && globalSearch.trim().length > 0
+  const lastSyncMeta = !authUser.isGuest ? getLastSyncMeta() : null
+  const lastSyncLabel =
+    lastSyncMeta != null ? `Synced ${formatSyncTimeShort(lastSyncMeta.at)}` : null
   const isMac =
     typeof navigator !== 'undefined' &&
     /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
@@ -178,7 +183,7 @@ export function NewTabLayout() {
             !isNeumorph && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
           )}
         >
-          <div className="flex max-w-[70vw] items-center gap-2 overflow-x-auto">
+          <div className="page-tab-strip flex max-w-[70vw] items-center gap-2 overflow-x-auto">
             {pages.map((page) => {
               const isActive = isHomeRoute && page.id === activePageId
               const fallbackPageId =
@@ -235,6 +240,13 @@ export function NewTabLayout() {
             <CheckSquare className="h-4 w-4" />
           </NavLink>
           <NavLink
+            to="/calendar"
+            title="Calendar"
+            className={({ isActive }) => cn('glass-rail-btn', isActive && 'active')}
+          >
+            <CalendarDateIcon className="h-4 w-4" />
+          </NavLink>
+          <NavLink
             to="/notes"
             title="Notes"
             className={({ isActive }) => cn('glass-rail-btn', isActive && 'active')}
@@ -272,14 +284,25 @@ export function NewTabLayout() {
         </button>
       )}
 
-      <button
-        type="button"
-        className="glass-rail-btn fixed bottom-5 left-5 z-30"
-        title="Background image"
-        onClick={() => setBgOpen(true)}
-      >
-        <ImageIcon className="h-4 w-4" />
-      </button>
+      <div className="fixed bottom-5 left-5 z-30 flex flex-col items-start gap-2">
+        
+        <button
+          type="button"
+          className="glass-rail-btn"
+          title="Background image"
+          onClick={() => setBgOpen(true)}
+        >
+          <ImageIcon className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="fixed bottom-5 right-5 z-30 flex flex-col items-start gap-2">
+        {lastSyncLabel ? (
+          <p className="last-sync-label px-1 text-xs text-white/70" title={lastSyncLabel}>
+            {lastSyncLabel}
+          </p>
+        ) : null}
+      </div>
 
       {isDockView ? (
         <PageDock

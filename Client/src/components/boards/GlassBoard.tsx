@@ -166,7 +166,7 @@ export function GlassBoard({ board, items, dragHandleProps, onExpand }: GlassBoa
             {dragHandleProps ? (
               <button
                 type="button"
-                className="mt-0.5 shrink-0 cursor-grab touch-none rounded-md p-1 text-white/45 hover:bg-white/10 hover:text-white/80 active:cursor-grabbing"
+                className="glass-icon-btn mt-0.5 h-8 w-8 cursor-grab touch-none text-white/45 hover:bg-white/10 hover:text-white/80 active:cursor-grabbing"
                 title="Drag board"
                 aria-label="Drag board"
                 {...dragHandleProps}
@@ -211,14 +211,15 @@ export function GlassBoard({ board, items, dragHandleProps, onExpand }: GlassBoa
               </h2>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-0.5 opacity-90">
+          <div className="flex shrink-0 items-center gap-1.5 opacity-90">
             <Button
               size="icon"
               variant="ghost"
               className={cn(
-                'h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white',
+                'glass-icon-btn h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white',
                 composer === 'list' && 'bg-white/15 text-white',
               )}
+              data-active={composer === 'list' ? 'true' : undefined}
               title="Add list"
               onClick={() => openComposer('list')}
             >
@@ -228,9 +229,10 @@ export function GlassBoard({ board, items, dragHandleProps, onExpand }: GlassBoa
               size="icon"
               variant="ghost"
               className={cn(
-                'h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white',
+                'glass-icon-btn h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white',
                 composer === 'link' && 'bg-white/15 text-white',
               )}
+              data-active={composer === 'link' ? 'true' : undefined}
               title="Add new link"
               onClick={() => openComposer('link')}
             >
@@ -241,7 +243,7 @@ export function GlassBoard({ board, items, dragHandleProps, onExpand }: GlassBoa
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white"
+                  className="glass-icon-btn h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white"
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </Button>
@@ -369,7 +371,7 @@ function SortableLinkItem({
     >
       <button
         type="button"
-        className="cursor-grab text-white/35 active:cursor-grabbing"
+        className="glass-icon-btn h-7 w-7 cursor-grab text-white/35 active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >
@@ -393,7 +395,7 @@ function SortableLinkItem({
           <Button
             size="icon"
             variant="ghost"
-            className="h-7 w-7 opacity-0 group-hover:opacity-100"
+            className="glass-icon-btn h-7 w-7 opacity-0 group-hover:opacity-100"
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </Button>
@@ -453,10 +455,10 @@ function SortableListBlock({
         isDragging && 'z-10 shadow-lg',
       )}
     >
-      <div className="mb-1 flex items-center gap-1 px-1">
+      <div className="mb-1 flex items-center gap-1.5 px-1">
         <button
           type="button"
-          className="cursor-grab text-white/35 active:cursor-grabbing"
+          className="glass-icon-btn h-7 w-7 cursor-grab text-white/35 active:cursor-grabbing"
           {...attributes}
           {...listeners}
         >
@@ -465,7 +467,7 @@ function SortableListBlock({
         <p className="min-w-0 flex-1 truncate text-sm font-medium">{item.title}</p>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon" variant="ghost" className="h-7 w-7">
+            <Button size="icon" variant="ghost" className="glass-icon-btn h-7 w-7">
               <MoreHorizontal className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
@@ -530,7 +532,7 @@ function SortableListRow({
     >
       <button
         type="button"
-        className="cursor-grab text-white/30 active:cursor-grabbing"
+        className="glass-icon-btn h-6 w-6 cursor-grab text-white/30 active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >

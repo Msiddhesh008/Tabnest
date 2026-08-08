@@ -278,6 +278,48 @@
       inset -5px -5px 12px var(--neu-shadow-light);
   }
 
+  /* Compact board / row icon buttons (ListPlus, Link, More, grip) */
+  .glass-icon-btn {
+    @apply inline-flex shrink-0 items-center justify-center rounded-xl transition;
+  }
+
+  html.neumorph .glass-icon-btn {
+    background: var(--neu-surface) !important;
+    border: none !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      4px 4px 8px var(--neu-shadow-dark),
+      -4px -4px 8px var(--neu-shadow-light);
+  }
+
+  html.neumorph .glass-icon-btn:hover {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light);
+  }
+
+  html.neumorph .glass-icon-btn:active,
+  html.neumorph .glass-icon-btn[data-active='true'],
+  html.neumorph .glass-icon-btn[data-state='open'],
+  html.neumorph .glass-icon-btn[aria-expanded='true'] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 3px 3px 7px var(--neu-shadow-dark),
+      inset -3px -3px 7px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .glass-icon-btn[class*='bg-white/'],
+  html.neumorph .glass-icon-btn[class*='hover:bg-white/'] {
+    background: var(--neu-surface) !important;
+  }
+
+  html.neumorph .glass-icon-btn svg {
+    color: inherit;
+  }
+
   html.neumorph .page-dock::after {
     display: none;
   }
@@ -361,6 +403,7 @@
   }
 
   html.neumorph .neu-topbar {
+    overflow: visible;
     background: var(--neu-surface) !important;
     border-bottom: none !important;
     backdrop-filter: none;
@@ -473,6 +516,8 @@
 
   /* Page tabs */
   html.neumorph .page-tab {
+    overflow: visible !important;
+    border-radius: 1rem !important;
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -482,43 +527,169 @@
 
   html.neumorph .page-tab:not(.page-tab--active) button {
     color: var(--neu-text) !important;
+    background: transparent !important;
+    box-shadow: none !important;
   }
 
-  html.neumorph .page-tab--active {
+  html.neumorph .page-tab.page-tab--active {
+    overflow: hidden !important;
+    border-radius: 1rem !important;
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
-    box-shadow:
-      inset 5px 5px 12px var(--neu-shadow-dark),
-      inset -5px -5px 12px var(--neu-shadow-light);
+    /* Active = pressed into surface: no outer raised shadow */
+    box-shadow: none !important;
   }
 
-  html.neumorph .page-tab--active button {
+  html.neumorph .page-tab.page-tab--active button {
+    color: var(--neu-text) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Room for tab shadows inside the horizontal scroll strip */
+  html.neumorph .page-tab-strip {
+    overflow-x: auto;
+    overflow-y: visible;
+    padding-block: 0.65rem;
+    padding-inline: 0.35rem;
+    margin-block: -0.35rem;
+    gap: 0.65rem;
+  }
+
+  html.neumorph .last-sync-label {
+    color: var(--neu-muted) !important;
+  }
+
+  /* Folder grid — force neu over inline accent fills */
+  html.neumorph .glass-folder,
+  html.neumorph .glass-folder-tab {
+    background: var(--neu-surface) !important;
+    background-image: none !important;
+    border: none !important;
     color: var(--neu-text) !important;
   }
 
-  /* Dock icon faces */
+  html.neumorph .glass-folder {
+    box-shadow:
+      8px 8px 16px var(--neu-shadow-dark),
+      -8px -8px 16px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .glass-folder-tab {
+    box-shadow:
+      4px 4px 8px var(--neu-shadow-dark),
+      -4px -4px 8px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .glass-folder svg {
+    color: var(--neu-text) !important;
+    fill: color-mix(in oklab, var(--neu-text) 12%, transparent) !important;
+  }
+
+  html.neumorph .folder-tile-label {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .folder-count {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    backdrop-filter: none !important;
+    box-shadow:
+      inset 2px 2px 4px var(--neu-shadow-dark),
+      inset -2px -2px 4px var(--neu-shadow-light);
+  }
+
+  html.neumorph .add-board-tile {
+    background: var(--neu-surface) !important;
+    border: none !important;
+    color: var(--neu-muted) !important;
+    backdrop-filter: none !important;
+    box-shadow:
+      8px 8px 16px var(--neu-shadow-dark),
+      -8px -8px 16px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .add-board-tile:hover {
+    color: var(--neu-text) !important;
+    box-shadow:
+      4px 4px 10px var(--neu-shadow-dark),
+      -4px -4px 10px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .add-board-tile .add-board-plus {
+    border-color: transparent !important;
+    background: var(--neu-surface);
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark),
+      inset -3px -3px 6px var(--neu-shadow-light);
+  }
+
+  /* Expanded board (double-click) modal */
+  html.neumorph .expand-dialog[role='dialog'],
+  html.neumorph .expand-dialog {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  html.neumorph .expand-backdrop {
+    background: rgb(45 52 63 / 0.28) !important;
+    backdrop-filter: blur(6px) !important;
+  }
+
+  html.neumorph .expand-dialog .glass-icon-btn {
+    border-radius: 9999px !important;
+  }
+
+  html.neumorph .expand-board-shell {
+    overflow: hidden;
+    background: var(--neu-surface);
+    border-radius: 1.75rem !important;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+    box-shadow:
+      14px 14px 32px var(--neu-shadow-dark),
+      -14px -14px 32px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .expand-board-shell .glass-panel {
+    border-radius: 1.75rem !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Dock icon faces — same raised / inset language as calendar day tiles */
   html.neumorph .dock-icon-face {
     background: var(--neu-surface) !important;
+    background-image: none !important;
     color: var(--neu-text) !important;
+    border-radius: 22% !important;
     box-shadow:
-      5px 5px 10px var(--neu-shadow-dark),
-      -5px -5px 10px var(--neu-shadow-light);
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .dock-icon-face:hover {
+    box-shadow:
+      2px 2px 5px var(--neu-shadow-dark),
+      -2px -2px 5px var(--neu-shadow-light) !important;
   }
 
   html.neumorph .dock-icon-face[data-active='true'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
-      inset 5px 5px 12px var(--neu-shadow-dark),
-      inset -5px -5px 12px var(--neu-shadow-light);
+      inset 3px 3px 7px var(--neu-shadow-dark),
+      inset -3px -3px 7px var(--neu-shadow-light) !important;
   }
 
   html.neumorph .dock-icon-face[data-active='true'].ring-2,
   html.neumorph .dock-icon-face.ring-2 {
     --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
     box-shadow:
-      inset 5px 5px 12px var(--neu-shadow-dark),
-      inset -5px -5px 12px var(--neu-shadow-light) !important;
+      inset 3px 3px 7px var(--neu-shadow-dark),
+      inset -3px -3px 7px var(--neu-shadow-light) !important;
   }
 
   /* Kill primary gradients on dock faces in neu mode */
@@ -531,6 +702,13 @@
 
   html.neumorph .dock-item .dock-active-dot {
     background: var(--neu-text);
+    box-shadow: none;
+  }
+
+  html.neumorph .page-dock {
+    box-shadow:
+      8px 8px 16px var(--neu-shadow-dark),
+      -8px -8px 16px var(--neu-shadow-light) !important;
   }
 
   /* Settings / form chrome that used dark glass fills */
@@ -586,5 +764,118 @@
   html.neumorph .neu-page [class*='bg-card'] [class*='text-white/'],
   html.neumorph .neu-page [class*='bg-card'] .text-muted-foreground {
     color: var(--neu-muted) !important;
+  }
+
+  /* Calendar day cells */
+  html.neumorph .cal-day {
+    background: var(--neu-surface);
+    color: var(--neu-text) !important;
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light);
+  }
+
+  html.neumorph .cal-day:hover {
+    box-shadow:
+      2px 2px 5px var(--neu-shadow-dark),
+      -2px -2px 5px var(--neu-shadow-light);
+  }
+
+  html.neumorph .cal-day--selected {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 3px 3px 7px var(--neu-shadow-dark),
+      inset -3px -3px 7px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .cal-day--today:not(.cal-day--selected) {
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light),
+      inset 0 0 0 1px color-mix(in oklab, var(--neu-text) 28%, transparent);
+  }
+
+  /* Themed date picker (forms) */
+  html.neumorph .date-picker-trigger {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    border: none !important;
+    box-shadow:
+      inset 4px 4px 8px var(--neu-shadow-dark),
+      inset -4px -4px 8px var(--neu-shadow-light) !important;
+  }
+
+  .date-picker-panel {
+    /* Radix modal sets pointer-events:none on body siblings — re-enable clicks */
+    pointer-events: auto !important;
+  }
+
+  html.neumorph .date-picker-panel {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    box-shadow:
+      10px 10px 24px var(--neu-shadow-dark),
+      -8px -8px 20px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .date-picker-panel [class*='text-white'] {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .date-picker-panel [class*='text-white/'] {
+    color: var(--neu-muted) !important;
+  }
+
+  html.neumorph .date-picker-day {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .date-picker-day:hover {
+    background: color-mix(in oklab, var(--neu-text) 6%, var(--neu-surface)) !important;
+  }
+
+  html.neumorph .date-picker-day--selected {
+    background: var(--neu-surface) !important;
+    box-shadow:
+      inset 3px 3px 7px var(--neu-shadow-dark),
+      inset -3px -3px 7px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .date-picker-day--today:not(.date-picker-day--selected) {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neu-text) 28%, transparent);
+  }
+
+  /* Todo checkboxes — raised empty, inset when checked */
+  html.neumorph .neu-check,
+  html.neumorph button[role='checkbox'],
+  html.neumorph [role='checkbox'] {
+    width: 1.35rem !important;
+    height: 1.35rem !important;
+    border-radius: 0.55rem !important;
+    border: none !important;
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -3px -3px 6px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .neu-check[data-state='checked'],
+  html.neumorph .neu-check--checked,
+  html.neumorph button[role='checkbox'][data-state='checked'],
+  html.neumorph [role='checkbox'][data-state='checked'] {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    box-shadow:
+      inset 3px 3px 6px var(--neu-shadow-dark),
+      inset -3px -3px 6px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .neu-check svg,
+  html.neumorph [role='checkbox'] svg {
+    color: var(--neu-text) !important;
   }
 }

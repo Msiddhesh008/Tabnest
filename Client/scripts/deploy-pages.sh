@@ -13,8 +13,8 @@ fi
 echo "Building Pages bundle…"
 npm run build:pages
 
-if [[ ! -d dist ]] || [[ -z "$(ls -A dist 2>/dev/null || true)" ]]; then
-  echo "error: dist/ is missing or empty after build" >&2
+if [[ ! -d dist-pages ]] || [[ -z "$(ls -A dist-pages 2>/dev/null || true)" ]]; then
+  echo "error: dist-pages/ is missing or empty after build" >&2
   exit 1
 fi
 
@@ -24,7 +24,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-cp -R dist/. "$DEPLOY/"
+cp -R dist-pages/. "$DEPLOY/"
 touch "$DEPLOY/.nojekyll"
 
 git -C "$DEPLOY" init -b gh-pages

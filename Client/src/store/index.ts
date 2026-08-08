@@ -6,6 +6,7 @@ import bookmarksReducer from '@/features/bookmarks/slice'
 import bookmarkGroupsReducer from '@/features/bookmarkGroups/slice'
 import todosReducer from '@/features/todos/slice'
 import notesReducer from '@/features/notes/slice'
+import calendarReducer from '@/features/calendar/slice'
 import settingsReducer from '@/features/settings/slice'
 import dashboardReducer from '@/features/dashboard/slice'
 import uiReducer from '@/features/ui/slice'
@@ -16,6 +17,7 @@ import '@/features/bookmarkGroups/bookmarkGroupApi'
 import '@/features/pages/pageApi'
 import '@/features/todos/todoApi'
 import '@/features/notes/notesApi'
+import '@/features/calendar/calendarApi'
 import '@/features/settings/settingsApi'
 import '@/features/wallpapers/wallpaperApi'
 
@@ -28,6 +30,7 @@ export const store = configureStore({
     pages: pagesReducer,
     todos: todosReducer,
     notes: notesReducer,
+    calendar: calendarReducer,
     settings: settingsReducer,
     dashboard: dashboardReducer,
     ui: uiReducer,

@@ -1,4 +1,5 @@
 import { StorageService, type TabnestBackup } from '@/services/storage/storage.service'
+import { setLastSyncMeta } from '@/utils/syncMeta'
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
 
@@ -10,6 +11,7 @@ export interface SyncPushResult {
     bookmarks: number
     todos: number
     notes: number
+    calendarEvents: number
   }
 }
 
@@ -36,12 +38,25 @@ export async function pushLocalToCloud(token: string): Promise<SyncPushResult> {
     method: 'POST',
     body: JSON.stringify(backup),
   })
-  return data as unknown as SyncPushResult
+  setLastSyncMeta('push')
+  const result = data as unknown as SyncPushResult
+  return {
+    ok: result.ok ?? true,
+    counts: {
+      pages: result.counts?.pages ?? backup.pages.length,
+      groups: result.counts?.groups ?? backup.bookmarkGroups.length,
+      bookmarks: result.counts?.bookmarks ?? backup.bookmarks.length,
+      todos: result.counts?.todos ?? backup.todos.length,
+      notes: result.counts?.notes ?? backup.notes.length,
+      calendarEvents: result.counts?.calendarEvents ?? backup.calendarEvents?.length ?? 0,
+    },
+  }
 }
 
 /** Download cloud data and replace local storage. */
 export async function pullCloudToLocal(token: string): Promise<TabnestBackup> {
   const data = await authFetch('/sync/pull', token, { method: 'GET' })
   await StorageService.importAll(data)
+  setLastSyncMeta('pull')
   return data as unknown as TabnestBackup
 }

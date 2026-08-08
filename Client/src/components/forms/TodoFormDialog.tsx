@@ -11,6 +11,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { DatePicker } from '@/components/ui/date-picker'
+import { Switch } from '@/components/ui/switch'
 import {
   Select,
   SelectContent,
@@ -25,18 +27,36 @@ import { todoFormSchema, type TodoFormValues } from '@/utils/schemas'
 interface TodoFormDialogProps {
   open: boolean
   todo?: Todo | null
+  /** Prefill due date when creating (e.g. from Calendar day). */
+  defaultDueDate?: string
+  /** Prefill Eisenhower flags when creating from a matrix quadrant. */
+  defaultUrgent?: boolean
+  defaultImportant?: boolean
   onOpenChange: (open: boolean) => void
 }
 
 /** Create / edit todo dialog. */
-export function TodoFormDialog({ open, todo, onOpenChange }: TodoFormDialogProps) {
+export function TodoFormDialog({
+  open,
+  todo,
+  defaultDueDate = '',
+  defaultUrgent = false,
+  defaultImportant = false,
+  onOpenChange,
+}: TodoFormDialogProps) {
   const [createTodo, createState] = useCreateTodoMutation()
   const [updateTodo, updateState] = useUpdateTodoMutation()
   const isEdit = Boolean(todo)
 
   const form = useForm<TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
-    defaultValues: { title: '', priority: 'medium', dueDate: '' },
+    defaultValues: {
+      title: '',
+      priority: 'medium',
+      dueDate: '',
+      urgent: false,
+      important: false,
+    },
   })
 
   useEffect(() => {
@@ -47,17 +67,27 @@ export function TodoFormDialog({ open, todo, onOpenChange }: TodoFormDialogProps
               title: todo.title,
               priority: todo.priority,
               dueDate: todo.dueDate ?? '',
+              urgent: todo.urgent ?? false,
+              important: todo.important ?? false,
             }
-          : { title: '', priority: 'medium', dueDate: '' },
+          : {
+              title: '',
+              priority: 'medium',
+              dueDate: defaultDueDate,
+              urgent: defaultUrgent,
+              important: defaultImportant,
+            },
       )
     }
-  }, [open, todo, form])
+  }, [open, todo, defaultDueDate, defaultUrgent, defaultImportant, form])
 
   const onSubmit = form.handleSubmit(async (values) => {
     const payload = {
       title: values.title,
       priority: values.priority,
       dueDate: values.dueDate ? values.dueDate : null,
+      urgent: values.urgent,
+      important: values.important,
     }
     if (isEdit && todo) {
       await updateTodo({ id: todo.id, ...payload }).unwrap()
@@ -71,7 +101,23 @@ export function TodoFormDialog({ open, todo, onOpenChange }: TodoFormDialogProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        onPointerDownOutside={(e) => {
+          if ((e.target as HTMLElement).closest('.date-picker-panel')) {
+            e.preventDefault()
+          }
+        }}
+        onInteractOutside={(e) => {
+          if ((e.target as HTMLElement).closest('.date-picker-panel')) {
+            e.preventDefault()
+          }
+        }}
+        onFocusOutside={(e) => {
+          if ((e.target as HTMLElement).closest('.date-picker-panel')) {
+            e.preventDefault()
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit todo' : 'New todo'}</DialogTitle>
         </DialogHeader>
@@ -103,7 +149,39 @@ export function TodoFormDialog({ open, todo, onOpenChange }: TodoFormDialogProps
           </div>
           <div className="space-y-2">
             <Label htmlFor="todo-due">Due date</Label>
-            <Input id="todo-due" type="date" {...form.register('dueDate')} />
+            <DatePicker
+              id="todo-due"
+              value={form.watch('dueDate') ?? ''}
+              allowClear
+              placeholder="Optional due date"
+              onChange={(next) =>
+                form.setValue('dueDate', next, { shouldDirty: true, shouldValidate: true })
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-3 rounded-xl border border-border/60 px-3 py-3">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="todo-urgent">Urgent</Label>
+                <p className="text-xs text-muted-foreground">Needs attention soon</p>
+              </div>
+              <Switch
+                id="todo-urgent"
+                checked={form.watch('urgent')}
+                onCheckedChange={(checked) => form.setValue('urgent', checked)}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="todo-important">Important</Label>
+                <p className="text-xs text-muted-foreground">High-value work</p>
+              </div>
+              <Switch
+                id="todo-important"
+                checked={form.watch('important')}
+                onCheckedChange={(checked) => form.setValue('important', checked)}
+              />
+            </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

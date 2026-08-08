@@ -5,8 +5,10 @@ import type {
   AppSettings,
   Bookmark,
   BookmarkGroup,
+  CalendarEvent,
   CreateBookmarkGroupInput,
   CreateBookmarkInput,
+  CreateCalendarEventInput,
   CreateNoteInput,
   CreatePageInput,
   CreateTodoInput,
@@ -16,6 +18,7 @@ import type {
   Todo,
   UpdateBookmarkGroupInput,
   UpdateBookmarkInput,
+  UpdateCalendarEventInput,
   UpdateNoteInput,
   UpdatePageInput,
   UpdateSettingsInput,
@@ -398,6 +401,8 @@ function handleTodos(method: ApiMethod, body: unknown, id?: string, action?: str
       completed: false,
       dueDate: input.dueDate ?? null,
       priority: input.priority ?? 'medium',
+      urgent: input.urgent ?? false,
+      important: input.important ?? false,
       createdAt: nowIso(),
       updatedAt: nowIso(),
     }
@@ -492,6 +497,74 @@ function handleNotes(method: ApiMethod, body: unknown, id?: string): HandlerResu
   return { error: badRequest(`Unsupported notes ${method}`) }
 }
 
+function handleCalendarEvents(
+  method: ApiMethod,
+  body: unknown,
+  id?: string,
+): HandlerResult {
+  const events = StorageService.getCalendarEvents()
+
+  if (method === 'GET' && !id) {
+    return {
+      data: [...events].sort((a, b) =>
+        a.date === b.date
+          ? new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          : a.date.localeCompare(b.date),
+      ),
+    }
+  }
+
+  if (method === 'GET' && id) {
+    const item = events.find((e) => e.id === id)
+    return item ? { data: item } : { error: notFound('CalendarEvent') }
+  }
+
+  if (method === 'POST') {
+    const input = body as CreateCalendarEventInput
+    if (!input?.title?.trim()) return { error: badRequest('Title is required') }
+    if (!input?.date?.trim()) return { error: badRequest('Date is required') }
+    const created: CalendarEvent = {
+      id: createId(),
+      title: input.title.trim(),
+      date: input.date.trim(),
+      notes: input.notes?.trim() ?? null,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    }
+    StorageService.saveCalendarEvents([created, ...events])
+    return { data: created }
+  }
+
+  if ((method === 'PATCH' || method === 'PUT') && id) {
+    const input = body as Omit<UpdateCalendarEventInput, 'id'>
+    const index = events.findIndex((e) => e.id === id)
+    if (index === -1) return { error: notFound('CalendarEvent') }
+    const current = events[index]
+    const updated: CalendarEvent = {
+      ...current,
+      ...input,
+      id: current.id,
+      title: input.title?.trim() ?? current.title,
+      date: input.date?.trim() ?? current.date,
+      notes: input.notes !== undefined ? input.notes?.trim() ?? null : current.notes,
+      updatedAt: nowIso(),
+    }
+    const next = [...events]
+    next[index] = updated
+    StorageService.saveCalendarEvents(next)
+    return { data: updated }
+  }
+
+  if (method === 'DELETE' && id) {
+    const exists = events.some((e) => e.id === id)
+    if (!exists) return { error: notFound('CalendarEvent') }
+    StorageService.saveCalendarEvents(events.filter((e) => e.id !== id))
+    return { data: { id } }
+  }
+
+  return { error: badRequest(`Unsupported calendar-events ${method}`) }
+}
+
 function handleSettings(method: ApiMethod, body: unknown): HandlerResult {
   if (method === 'GET') {
     return { data: StorageService.getSettings() }
@@ -541,6 +614,9 @@ export const localStorageBaseQuery: BaseQueryFn<
       break
     case 'notes':
       result = handleNotes(method, body, id)
+      break
+    case 'calendar-events':
+      result = handleCalendarEvents(method, body, id)
       break
     case 'settings':
       result = handleSettings(method, body)

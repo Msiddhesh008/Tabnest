@@ -2,6 +2,7 @@ import type {
   AppSettings,
   Bookmark,
   BookmarkGroup,
+  CalendarEvent,
   Note,
   Page,
   Todo,
@@ -19,6 +20,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   boardLayout: 'kanban',
   dashboardLayout: 'grid',
   uiStyle: 'glass',
+  todoView: 'list',
   showBookmarksWidget: true,
   showTodosWidget: true,
   showNotesWidget: true,
@@ -33,6 +35,7 @@ export interface TabnestBackup {
   bookmarks: Bookmark[]
   todos: Todo[]
   notes: Note[]
+  calendarEvents?: CalendarEvent[]
   settings: AppSettings
   seeded: boolean
   backgroundImage: string | null
@@ -131,6 +134,14 @@ export const StorageService = {
     writeJson(STORAGE_KEYS.notes, notes)
   },
 
+  getCalendarEvents(): CalendarEvent[] {
+    return readJson<CalendarEvent[]>(STORAGE_KEYS.calendarEvents, [])
+  },
+
+  saveCalendarEvents(events: CalendarEvent[]): void {
+    writeJson(STORAGE_KEYS.calendarEvents, events)
+  },
+
   getSettings(): AppSettings {
     return { ...DEFAULT_SETTINGS, ...readJson<Partial<AppSettings>>(STORAGE_KEYS.settings, {}) }
   },
@@ -190,6 +201,7 @@ export const StorageService = {
       bookmarks: this.getBookmarks(),
       todos: this.getTodos(),
       notes: this.getNotes(),
+      calendarEvents: this.getCalendarEvents(),
       settings: this.getSettings(),
       seeded: this.isSeeded(),
       backgroundImage: await this.getBackgroundImage(),
@@ -207,6 +219,9 @@ export const StorageService = {
     this.saveBookmarks(raw.bookmarks.map(normalizeBookmark))
     this.saveTodos(raw.todos)
     this.saveNotes(raw.notes)
+    this.saveCalendarEvents(
+      Array.isArray(raw.calendarEvents) ? raw.calendarEvents : [],
+    )
     this.saveSettings({ ...DEFAULT_SETTINGS, ...raw.settings })
 
     if (raw.seeded) {

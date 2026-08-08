@@ -21,6 +21,10 @@ export default defineConfig({
       '@': path.resolve(rootDir, './src'),
     },
   },
+  build: {
+    outDir: isPages ? 'dist-pages' : 'dist-extension',
+    emptyOutDir: true,
+  },
   server: {
     port: 5173,
     strictPort: true,

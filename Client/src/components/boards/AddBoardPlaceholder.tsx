@@ -52,11 +52,11 @@ export function AddBoardPlaceholder({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          'flex min-h-[100px] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/35 bg-black/20 px-4 py-6 text-white/85 backdrop-blur-md transition hover:bg-black/30',
+          'add-board-tile flex min-h-[100px] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/35 bg-black/20 px-4 py-6 text-white/85 backdrop-blur-md transition hover:bg-black/30',
           hoverHidden,
         )}
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/40">
+        <span className="add-board-plus flex h-8 w-8 items-center justify-center rounded-full border border-white/40">
           <Plus className="h-4 w-4" />
         </span>
         <span className="text-xs font-semibold tracking-[0.18em]">ADD BOARD</span>

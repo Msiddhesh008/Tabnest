@@ -39,7 +39,21 @@ import { signInWithGoogle, signOutLocal, hasChromeIdentity } from '@/services/go
 import { isAdminEmail } from '@/utils/admin'
 import { compressImageFile, compressImageFileToThumb } from '@/utils/image'
 import { hexLuminance } from '@/utils/color'
-import type { AccentMode, BoardLayoutMode, DockSize, TabViewMode, ThemeMode, UiStyle } from '@/types'
+import {
+  formatSyncTime,
+  getLastSyncMeta,
+  syncKindLabel,
+  type LastSyncMeta,
+} from '@/utils/syncMeta'
+import type {
+  AccentMode,
+  BoardLayoutMode,
+  DockSize,
+  TabViewMode,
+  ThemeMode,
+  TodoViewMode,
+  UiStyle,
+} from '@/types'
 
 const ACCENTS = [
   '#FFFFFF',
@@ -76,6 +90,7 @@ export default function SettingsPage() {
   const [pendingRestore, setPendingRestore] = useState(false)
   const [syncMessage, setSyncMessage] = useState<string | null>(null)
   const [syncError, setSyncError] = useState<string | null>(null)
+  const [lastSyncMeta, setLastSyncMetaState] = useState<LastSyncMeta | null>(() => getLastSyncMeta())
   const [wallpaperName, setWallpaperName] = useState('')
   const [wallpaperBusy, setWallpaperBusy] = useState(false)
   const [wallpaperMessage, setWallpaperMessage] = useState<string | null>(null)
@@ -166,8 +181,9 @@ export default function SettingsPage() {
     setSyncMessage(null)
     try {
       const result = await pushLocalToCloud(authToken)
+      setLastSyncMetaState(getLastSyncMeta())
       setSyncMessage(
-        `Synced ${result.counts.pages} pages, ${result.counts.groups} boards, ${result.counts.bookmarks} items, ${result.counts.todos} todos, ${result.counts.notes} notes.`,
+        `Synced ${result.counts.pages} pages, ${result.counts.groups} boards, ${result.counts.bookmarks} items, ${result.counts.todos} todos, ${result.counts.notes} notes, ${result.counts.calendarEvents} events.`,
       )
     } catch (error) {
       setSyncError(error instanceof Error ? error.message : 'Sync failed')
@@ -187,6 +203,7 @@ export default function SettingsPage() {
     setSyncMessage(null)
     try {
       await pullCloudToLocal(authToken)
+      setLastSyncMetaState(getLastSyncMeta())
       setPendingRestore(false)
       window.location.reload()
     } catch (error) {
@@ -388,6 +405,23 @@ export default function SettingsPage() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-2">
+              <Label>Todos view</Label>
+              <Select
+                value={settings.todoView ?? 'list'}
+                onValueChange={(value) =>
+                  void updateSettings({ todoView: value as TodoViewMode })
+                }
+              >
+                <SelectTrigger className="glass-panel">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="glass-panel">
+                  <SelectItem value="list">Simple list</SelectItem>
+                  <SelectItem value="matrix">Eisenhower matrix</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/30 px-3 py-3 sm:max-w-lg">
             <div>
@@ -578,6 +612,11 @@ export default function SettingsPage() {
           </div>
           {user.isGuest ? (
             <p className="mt-3 text-sm text-muted-foreground">Sign in above to enable cloud sync.</p>
+          ) : null}
+          {lastSyncMeta ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Last sync: {formatSyncTime(lastSyncMeta.at)} ({syncKindLabel(lastSyncMeta.kind)})
+            </p>
           ) : null}
           {syncMessage ? <p className="mt-3 text-sm text-emerald-300">{syncMessage}</p> : null}
           {syncError ? <p className="mt-3 text-sm text-red-300">{syncError}</p> : null}

@@ -1,28 +1,22 @@
 import { useMemo, useState } from 'react'
-import { CheckSquare, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CheckSquare, Plus } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { SearchInput } from '@/components/SearchInput'
 import { ConfirmDialog } from '@/components/dialogs/ConfirmDialog'
 import { TodoFormDialog } from '@/components/forms/TodoFormDialog'
+import { EisenhowerMatrix } from '@/components/todos/EisenhowerMatrix'
+import { TodoRow } from '@/components/todos/TodoRow'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import {
   useDeleteTodoMutation,
   useGetTodosQuery,
   useToggleTodoCompleteMutation,
 } from '@/features/todos/todoApi'
+import { useGetSettingsQuery } from '@/features/settings/settingsApi'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { selectTodoFilter, selectTodoSearch } from '@/features/todos/selectors'
 import { setTodoFilter, setTodoSearch } from '@/features/todos/slice'
@@ -36,13 +30,19 @@ export default function TodosPage() {
   const filter = useAppSelector(selectTodoFilter)
   const search = useAppSelector(selectTodoSearch)
   const globalSearch = useAppSelector(selectGlobalSearch)
+  const { data: settings } = useGetSettingsQuery()
   const { data: todos = [], isLoading } = useGetTodosQuery()
   const [toggleTodo] = useToggleTodoCompleteMutation()
   const [deleteTodo, deleteState] = useDeleteTodoMutation()
 
+  const todoView = settings?.todoView ?? 'list'
+  const isMatrix = todoView === 'matrix'
+
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Todo | null>(null)
   const [deleteId, setDeleteId] = useState<Todo | null>(null)
+  const [defaultUrgent, setDefaultUrgent] = useState(false)
+  const [defaultImportant, setDefaultImportant] = useState(false)
 
   const query = (search || globalSearch).trim().toLowerCase()
 
@@ -57,18 +57,34 @@ export default function TodosPage() {
     })
   }, [todos, filter, query])
 
+  const matrixTodos = useMemo(() => {
+    if (!query) return todos
+    return todos.filter((todo) => todo.title.toLowerCase().includes(query))
+  }, [todos, query])
+
+  const openCreate = (urgent = false, important = false) => {
+    setEditing(null)
+    setDefaultUrgent(urgent)
+    setDefaultImportant(important)
+    setDialogOpen(true)
+  }
+
+  const openEdit = (todo: Todo) => {
+    setEditing(todo)
+    setDialogOpen(true)
+  }
+
   return (
-    <div className="neu-page mx-auto max-w-3xl">
+    <div className={cn('neu-page mx-auto', isMatrix ? 'max-w-5xl' : 'max-w-3xl')}>
       <PageHeader
         title="Todos"
-        description="Track what needs attention today."
+        description={
+          isMatrix
+            ? 'Organize by urgency and importance.'
+            : 'Track what needs attention today.'
+        }
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null)
-              setDialogOpen(true)
-            }}
-          >
+          <Button onClick={() => openCreate()}>
             <Plus className="h-4 w-4" />
             New todo
           </Button>
@@ -83,16 +99,18 @@ export default function TodosPage() {
           value={search}
           onChange={(e) => dispatch(setTodoSearch(e.target.value))}
         />
-        <Tabs
-          value={filter}
-          onValueChange={(value) => dispatch(setTodoFilter(value as TodoFilter))}
-        >
-          <TabsList className="neu-tabs">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="completed">Done</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {!isMatrix ? (
+          <Tabs
+            value={filter}
+            onValueChange={(value) => dispatch(setTodoFilter(value as TodoFilter))}
+          >
+            <TabsList className="neu-tabs">
+              <TabsTrigger value="all">All</TabsTrigger>
+              <TabsTrigger value="active">Active</TabsTrigger>
+              <TabsTrigger value="completed">Done</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        ) : null}
       </div>
 
       {isLoading ? (
@@ -100,86 +118,46 @@ export default function TodosPage() {
           <Skeleton className="h-16" />
           <Skeleton className="h-16" />
         </div>
+      ) : isMatrix ? (
+        <EisenhowerMatrix
+          todos={matrixTodos}
+          onToggle={(id) => void toggleTodo(id)}
+          onEdit={openEdit}
+          onDelete={setDeleteId}
+          onAddInQuadrant={openCreate}
+        />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={CheckSquare}
           title="No todos here"
           description="Create a todo or switch filters to see more."
           actionLabel="New todo"
-          onAction={() => {
-            setEditing(null)
-            setDialogOpen(true)
-          }}
+          onAction={() => openCreate()}
         />
       ) : (
         <Card>
           <CardContent className="divide-y divide-border/70 p-0">
             {filtered.map((todo) => (
-              <div key={todo.id} className="flex items-center gap-3 px-4 py-3">
-                <Checkbox
-                  checked={todo.completed}
-                  onCheckedChange={() => void toggleTodo(todo.id)}
-                  aria-label={`Toggle ${todo.title}`}
-                />
-                <div className="min-w-0 flex-1">
-                  <p
-                    className={cn(
-                      'truncate text-sm font-medium',
-                      todo.completed && 'text-muted-foreground line-through',
-                    )}
-                  >
-                    {todo.title}
-                  </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant={
-                        todo.priority === 'high'
-                          ? 'danger'
-                          : todo.priority === 'medium'
-                            ? 'warning'
-                            : 'secondary'
-                      }
-                    >
-                      {todo.priority}
-                    </Badge>
-                    {todo.dueDate ? (
-                      <span className="text-xs text-muted-foreground">Due {todo.dueDate}</span>
-                    ) : null}
-                  </div>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() => {
-                        setEditing(todo)
-                        setDialogOpen(true)
-                      }}
-                    >
-                      <Pencil className="h-4 w-4" />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      className="text-destructive"
-                      onClick={() => setDeleteId(todo)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              <TodoRow
+                key={todo.id}
+                todo={todo}
+                showMatrixBadges
+                onToggle={(id) => void toggleTodo(id)}
+                onEdit={openEdit}
+                onDelete={setDeleteId}
+              />
             ))}
           </CardContent>
         </Card>
       )}
 
-      <TodoFormDialog open={dialogOpen} todo={editing} onOpenChange={setDialogOpen} />
+      <TodoFormDialog
+        open={dialogOpen}
+        todo={editing}
+        defaultUrgent={editing ? undefined : defaultUrgent}
+        defaultImportant={editing ? undefined : defaultImportant}
+        onOpenChange={setDialogOpen}
+      />
       <ConfirmDialog
         open={Boolean(deleteId)}
         title="Delete todo?"

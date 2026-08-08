@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { usePageActions } from '@/hooks/usePageActions'
 import { DOCK_APP_ICONS, pageInitial, pageLucideIcon } from '@/utils/pageIcon'
+import { CalendarDateIcon } from '@/components/CalendarDateIcon'
 import { dockMetrics, type DockMetrics } from '@/utils/dockMetrics'
 import type { DockSize, Page } from '@/types'
 import { cn } from '@/utils/cn'
@@ -308,6 +309,7 @@ export function PageDock({
       'add',
       '__sep__',
       'todos',
+      'calendar',
       'notes',
       'settings',
     ]
@@ -423,6 +425,7 @@ export function PageDock({
           {(
             [
               { id: 'todos', label: 'Todos', to: '/todos', Icon: TodosIcon },
+              { id: 'calendar', label: 'Calendar', to: '/calendar', Icon: null },
               { id: 'notes', label: 'Notes', to: '/notes', Icon: NotesIcon },
               {
                 id: 'settings',
@@ -471,7 +474,11 @@ export function PageDock({
                             isActive && 'ring-2 ring-white/45',
                           )}
                         >
-                          <Icon className="h-[46%] w-[46%]" strokeWidth={1.75} />
+                          {id === 'calendar' || Icon == null ? (
+                            <CalendarDateIcon className="h-[52%] w-[52%]" />
+                          ) : (
+                            <Icon className="h-[46%] w-[46%]" strokeWidth={1.75} />
+                          )}
                         </DockIconFace>
                       </span>
                       <span

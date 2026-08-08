@@ -11,8 +11,12 @@ node_modules
 **/node_modules
 dist
 **/dist
+dist-extension
+dist-pages
 dist-ssr
 Client/dist
+Client/dist-extension
+Client/dist-pages
 *.local
 .env
 .env.*
