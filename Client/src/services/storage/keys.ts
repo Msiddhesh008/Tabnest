@@ -10,6 +10,8 @@ export const STORAGE_KEYS = {
   backgroundImage: 'tabnest:backgroundImage',
   auth: 'tabnest:auth',
   lastSyncMeta: 'tabnest:lastSyncMeta',
+  driveBackupFileId: 'tabnest:driveBackupFileId',
+  driveBackupAt: 'tabnest:driveBackupAt',
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

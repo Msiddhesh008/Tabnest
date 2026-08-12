@@ -14,6 +14,9 @@ const SCOPES = [
   'https://www.googleapis.com/auth/userinfo.profile',
 ].join(' ')
 
+/** Drive backup only — app-created files (no Tabnest server). */
+const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.file'
+
 const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
 
 let gsiLoadPromise: Promise<void> | null = null
@@ -73,7 +76,10 @@ function loadGsiClient(): Promise<void> {
 }
 
 /** Web / Pages: Google Identity Services token client (popup). */
-async function getGoogleAccessTokenWeb(): Promise<string> {
+async function getGoogleAccessTokenWeb(
+  scope: string,
+  prompt: '' | 'consent' | 'select_account' = '',
+): Promise<string> {
   const clientId = requireClientId()
   await loadGsiClient()
 
@@ -85,8 +91,7 @@ async function getGoogleAccessTokenWeb(): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const client = oauth2.initTokenClient({
       client_id: clientId,
-      scope: SCOPES,
-      prompt: 'select_account',
+      scope,
       callback: (response) => {
         if (response.error || !response.access_token) {
           reject(
@@ -110,19 +115,19 @@ async function getGoogleAccessTokenWeb(): Promise<string> {
         )
       },
     })
-    client.requestAccessToken({ prompt: 'select_account' })
+    client.requestAccessToken({ prompt })
   })
 }
 
 /** Extension: chrome.identity.launchWebAuthFlow + Web OAuth redirect. */
-async function getGoogleAccessTokenExtension(): Promise<string> {
+async function getGoogleAccessTokenExtension(scope: string): Promise<string> {
   const clientId = requireClientId()
   const redirectUri = chrome.identity.getRedirectURL()
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth')
   authUrl.searchParams.set('client_id', clientId)
   authUrl.searchParams.set('response_type', 'token')
   authUrl.searchParams.set('redirect_uri', redirectUri)
-  authUrl.searchParams.set('scope', SCOPES)
+  authUrl.searchParams.set('scope', scope)
   authUrl.searchParams.set('prompt', 'select_account')
 
   const responseUrl = await new Promise<string>((resolve, reject) => {
@@ -157,15 +162,31 @@ async function getGoogleAccessTokenExtension(): Promise<string> {
 }
 
 /**
- * Get a Google OAuth access token.
+ * Get a Google OAuth access token (profile/email — for Tabnest sign-in).
  * Extension → chrome.identity; website / preview → GIS token client popup.
  */
 export async function getGoogleAccessToken(): Promise<string> {
   requireClientId()
   if (hasChromeIdentity()) {
-    return getGoogleAccessTokenExtension()
+    return getGoogleAccessTokenExtension(SCOPES)
   }
-  return getGoogleAccessTokenWeb()
+  return getGoogleAccessTokenWeb(SCOPES, 'select_account')
+}
+
+/**
+ * Get a Google OAuth access token with Drive file scope (client-only backup).
+ * Prompts for Drive permission when not yet granted.
+ */
+export async function getGoogleDriveAccessToken(): Promise<string> {
+  requireClientId()
+  if (hasChromeIdentity()) {
+    return getGoogleAccessTokenExtension(DRIVE_SCOPES)
+  }
+  try {
+    return await getGoogleAccessTokenWeb(DRIVE_SCOPES, '')
+  } catch {
+    return getGoogleAccessTokenWeb(DRIVE_SCOPES, 'consent')
+  }
 }
 
 export async function exchangeGoogleToken(accessToken: string): Promise<AuthSession> {

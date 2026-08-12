@@ -132,9 +132,17 @@
   }
 
   .glass-rail-btn {
-    @apply flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition backdrop-blur-md;
+    @apply inline-grid h-11 w-11 place-items-center rounded-full p-0 text-white/80 transition backdrop-blur-md;
+    line-height: 0;
     background: color-mix(in oklab, var(--glass-tint) 16%, rgb(20 20 20 / 0.4));
     border: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  .glass-rail-btn svg {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
   }
 
   .glass-rail-btn:hover,
@@ -219,6 +227,66 @@
     --input: transparent;
   }
 
+
+  /* Claymorphism — opt-in via html.clay; glass remains default.
+     Surface tint comes from accent via useThemeSync (--clay-* inline vars). */
+  html.clay {
+    --clay-surface: #d5dde9;
+    --clay-shadow: rgb(90 110 150 / 0.38);
+    --clay-highlight: rgb(255 255 255 / 0.72);
+    --clay-text: #2a3344;
+    --clay-muted: rgb(42 51 68 / 0.62);
+    --clay-secondary: #c8d2e2;
+    /* Alias neu tokens so shared utility names keep working under clay */
+    --neu-surface: var(--clay-surface);
+    --neu-shadow-dark: var(--clay-shadow);
+    --neu-shadow-light: var(--clay-highlight);
+    --neu-text: var(--clay-text);
+    --neu-muted: var(--clay-muted);
+    --background: var(--clay-surface);
+    --foreground: var(--clay-text);
+    --card: var(--clay-surface);
+    --card-foreground: var(--clay-text);
+    --popover: var(--clay-surface);
+    --popover-foreground: var(--clay-text);
+    --secondary: var(--clay-secondary);
+    --secondary-foreground: var(--clay-text);
+    --muted: var(--clay-secondary);
+    --muted-foreground: var(--clay-muted);
+    --accent: var(--clay-secondary);
+    --accent-foreground: var(--clay-text);
+    --border: rgb(42 51 68 / 0.08);
+    --input: transparent;
+  }
+
+  html.clay.dark {
+    --clay-surface: #2e3440;
+    --clay-shadow: rgb(0 0 0 / 0.55);
+    --clay-highlight: rgb(255 255 255 / 0.12);
+    --clay-text: #e8ecf4;
+    --clay-muted: rgb(232 236 244 / 0.58);
+    --clay-secondary: #3a4150;
+    --neu-surface: var(--clay-surface);
+    --neu-shadow-dark: var(--clay-shadow);
+    --neu-shadow-light: var(--clay-highlight);
+    --neu-text: var(--clay-text);
+    --neu-muted: var(--clay-muted);
+    --background: var(--clay-surface);
+    --foreground: var(--clay-text);
+    --card: var(--clay-surface);
+    --card-foreground: var(--clay-text);
+    --popover: var(--clay-surface);
+    --popover-foreground: var(--clay-text);
+    --secondary: var(--clay-secondary);
+    --secondary-foreground: var(--clay-text);
+    --muted: var(--clay-secondary);
+    --muted-foreground: var(--clay-muted);
+    --accent: var(--clay-secondary);
+    --accent-foreground: var(--clay-text);
+    --border: rgb(255 255 255 / 0.06);
+    --input: transparent;
+  }
+
   .neu-raised {
     background: var(--neu-surface);
     border: none;
@@ -236,10 +304,15 @@
   }
 
   html.neumorph .glass-panel,
+  html.clay .glass-panel,
   html.neumorph .glass-folder,
+  html.clay .glass-folder,
   html.neumorph .glass-folder-tab,
+  html.clay .glass-folder-tab,
   html.neumorph .glass-rail-btn,
-  html.neumorph .page-dock {
+  html.clay .glass-rail-btn,
+  html.neumorph .page-dock,
+  html.clay .page-dock {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: var(--neu-surface);
@@ -250,18 +323,21 @@
       -8px -8px 16px var(--neu-shadow-light);
   }
 
-  html.neumorph .glass-folder-tab {
+  html.neumorph .glass-folder-tab,
+  html.clay .glass-folder-tab {
     box-shadow:
       4px 4px 8px var(--neu-shadow-dark),
       -4px -4px 8px var(--neu-shadow-light);
   }
 
-  html.neumorph .glass-rail-btn {
+  html.neumorph .glass-rail-btn,
+  html.clay .glass-rail-btn {
     color: var(--neu-text);
   }
 
   /* Active / pressed: same neu base, inset only — no primary fill */
-  html.neumorph .glass-rail-btn:hover {
+  html.neumorph .glass-rail-btn:hover,
+  html.clay .glass-rail-btn:hover {
     color: var(--neu-text);
     background: var(--neu-surface);
     box-shadow:
@@ -270,7 +346,9 @@
   }
 
   html.neumorph .glass-rail-btn[data-active='true'],
-  html.neumorph .glass-rail-btn.active {
+  html.clay .glass-rail-btn[data-active='true'],
+  html.neumorph .glass-rail-btn.active,
+  html.clay .glass-rail-btn.active {
     color: var(--neu-text);
     background: var(--neu-surface) !important;
     box-shadow:
@@ -283,7 +361,8 @@
     @apply inline-flex shrink-0 items-center justify-center rounded-xl transition;
   }
 
-  html.neumorph .glass-icon-btn {
+  html.neumorph .glass-icon-btn,
+  html.clay .glass-icon-btn {
     background: var(--neu-surface) !important;
     border: none !important;
     color: var(--neu-text) !important;
@@ -292,7 +371,8 @@
       -4px -4px 8px var(--neu-shadow-light);
   }
 
-  html.neumorph .glass-icon-btn:hover {
+  html.neumorph .glass-icon-btn:hover,
+  html.clay .glass-icon-btn:hover {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -301,9 +381,13 @@
   }
 
   html.neumorph .glass-icon-btn:active,
+  html.clay .glass-icon-btn:active,
   html.neumorph .glass-icon-btn[data-active='true'],
+  html.clay .glass-icon-btn[data-active='true'],
   html.neumorph .glass-icon-btn[data-state='open'],
-  html.neumorph .glass-icon-btn[aria-expanded='true'] {
+  html.clay .glass-icon-btn[data-state='open'],
+  html.neumorph .glass-icon-btn[aria-expanded='true'],
+  html.clay .glass-icon-btn[aria-expanded='true'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -312,59 +396,89 @@
   }
 
   html.neumorph .glass-icon-btn[class*='bg-white/'],
-  html.neumorph .glass-icon-btn[class*='hover:bg-white/'] {
+  html.clay .glass-icon-btn[class*='bg-white/'],
+  html.neumorph .glass-icon-btn[class*='hover:bg-white/'],
+  html.clay .glass-icon-btn[class*='hover:bg-white/'] {
     background: var(--neu-surface) !important;
   }
 
-  html.neumorph .glass-icon-btn svg {
+  html.neumorph .glass-icon-btn svg,
+  html.clay .glass-icon-btn svg {
     color: inherit;
   }
 
-  html.neumorph .page-dock::after {
+  html.neumorph .page-dock::after,
+  html.clay .page-dock::after {
     display: none;
   }
 
   /* Hardcoded white text → readable on light neu surfaces */
   html.neumorph .glass-panel,
+  html.clay .glass-panel,
   html.neumorph .glass-folder,
+  html.clay .glass-folder,
   html.neumorph .page-page,
-  html.neumorph .neu-page {
+  html.clay .page-page,
+  html.neumorph .neu-page,
+  html.clay .neu-page {
     color: var(--neu-text);
   }
 
   /* Glass mode: neu-page wrappers still use light text */
-  html:not(.neumorph) .neu-page {
+  html:not(.neumorph):not(.clay):not(.brutal) .neu-page {
     color: #fff;
   }
 
   html.neumorph .glass-panel .text-white,
+  html.clay .glass-panel .text-white,
   html.neumorph .glass-folder .text-white,
+  html.clay .glass-folder .text-white,
   html.neumorph .neu-page.text-white,
+  html.clay .neu-page.text-white,
   html.neumorph .neu-page .text-white,
+  html.clay .neu-page .text-white,
   html.neumorph .page-dock .text-white,
+  html.clay .page-dock .text-white,
   html.neumorph .glass-panel.text-white,
-  html.neumorph .w-full.text-white {
+  html.clay .glass-panel.text-white,
+  html.neumorph .w-full.text-white,
+  html.clay .w-full.text-white {
     color: var(--neu-text) !important;
   }
 
   html.neumorph .glass-panel [class*='text-white/'],
+  html.clay .glass-panel [class*='text-white/'],
   html.neumorph .glass-folder [class*='text-white/'],
+  html.clay .glass-folder [class*='text-white/'],
   html.neumorph .neu-page [class*='text-white/'],
+  html.clay .neu-page [class*='text-white/'],
   html.neumorph .glass-panel .text-muted-foreground,
-  html.neumorph .neu-page .text-muted-foreground {
+  html.clay .glass-panel .text-muted-foreground,
+  html.neumorph .neu-page .text-muted-foreground,
+  html.clay .neu-page .text-muted-foreground {
     color: var(--neu-muted) !important;
   }
 
   html.neumorph .glass-panel input,
+  html.clay .glass-panel input,
   html.neumorph .glass-panel textarea,
+  html.clay .glass-panel textarea,
   html.neumorph .glass-panel [data-slot='select-trigger'],
+  html.clay .glass-panel [data-slot='select-trigger'],
   html.neumorph .glass-panel button[role='combobox'],
+  html.clay .glass-panel button[role='combobox'],
   html.neumorph .neu-page input,
+  html.clay .neu-page input,
   html.neumorph .neu-page textarea,
+  html.clay .neu-page textarea,
   html.neumorph .neu-page button[role='combobox'],
+  html.clay .neu-page button[role='combobox'],
   html.neumorph .neu-search,
+  html.clay .neu-search,
   html.neumorph input,
-  html.neumorph textarea {
+  html.clay input,
+  html.neumorph textarea,
+  html.clay textarea {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     border-color: transparent !important;
@@ -377,23 +491,37 @@
   }
 
   html.neumorph .neu-search::placeholder,
+  html.clay .neu-search::placeholder,
   html.neumorph input::placeholder,
+  html.clay input::placeholder,
   html.neumorph textarea::placeholder,
+  html.clay textarea::placeholder,
   html.neumorph .glass-panel input::placeholder,
-  html.neumorph .glass-panel textarea::placeholder {
+  html.clay .glass-panel input::placeholder,
+  html.neumorph .glass-panel textarea::placeholder,
+  html.clay .glass-panel textarea::placeholder {
     color: var(--neu-muted) !important;
   }
 
   /* Deeper inset when focused / select open */
   html.neumorph input:focus,
+  html.clay input:focus,
   html.neumorph input:focus-visible,
+  html.clay input:focus-visible,
   html.neumorph textarea:focus,
+  html.clay textarea:focus,
   html.neumorph textarea:focus-visible,
+  html.clay textarea:focus-visible,
   html.neumorph .neu-search:focus,
+  html.clay .neu-search:focus,
   html.neumorph .neu-search:focus-visible,
+  html.clay .neu-search:focus-visible,
   html.neumorph button[role='combobox'][data-state='open'],
+  html.clay button[role='combobox'][data-state='open'],
   html.neumorph button[role='combobox']:focus,
-  html.neumorph button[role='combobox']:focus-visible {
+  html.clay button[role='combobox']:focus,
+  html.neumorph button[role='combobox']:focus-visible,
+  html.clay button[role='combobox']:focus-visible {
     outline: none !important;
     --tw-ring-shadow: 0 0 #0000 !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
@@ -402,7 +530,8 @@
       inset -6px -6px 14px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .neu-topbar {
+  html.neumorph .neu-topbar,
+  html.clay .neu-topbar {
     overflow: visible;
     background: var(--neu-surface) !important;
     border-bottom: none !important;
@@ -416,12 +545,19 @@
 
   /* ——— Buttons: raised neu base (not primary fill) ——— */
   html.neumorph button.bg-primary,
+  html.clay button.bg-primary,
   html.neumorph a.bg-primary,
+  html.clay a.bg-primary,
   html.neumorph button[class*='bg-primary'],
+  html.clay button[class*='bg-primary'],
   html.neumorph button.bg-secondary,
+  html.clay button.bg-secondary,
   html.neumorph button[class*='bg-secondary'],
+  html.clay button[class*='bg-secondary'],
   html.neumorph button[class*='bg-card'],
-  html.neumorph button.text-primary-foreground:not([class*='destructive']) {
+  html.clay button[class*='bg-card'],
+  html.neumorph button.text-primary-foreground:not([class*='destructive']),
+  html.clay button.text-primary-foreground:not([class*='destructive']) {
     background: var(--neu-surface) !important;
     background-image: none !important;
     color: var(--neu-text) !important;
@@ -432,10 +568,15 @@
   }
 
   html.neumorph button.bg-primary:hover,
+  html.clay button.bg-primary:hover,
   html.neumorph button[class*='bg-primary']:hover,
+  html.clay button[class*='bg-primary']:hover,
   html.neumorph button.bg-secondary:hover,
+  html.clay button.bg-secondary:hover,
   html.neumorph button[class*='bg-card']:hover,
-  html.neumorph button.text-primary-foreground:not([class*='destructive']):hover {
+  html.clay button[class*='bg-card']:hover,
+  html.neumorph button.text-primary-foreground:not([class*='destructive']):hover,
+  html.clay button.text-primary-foreground:not([class*='destructive']):hover {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -444,10 +585,15 @@
   }
 
   html.neumorph button.bg-primary:active,
+  html.clay button.bg-primary:active,
   html.neumorph button[class*='bg-primary']:active,
+  html.clay button[class*='bg-primary']:active,
   html.neumorph button.bg-secondary:active,
+  html.clay button.bg-secondary:active,
   html.neumorph button[class*='bg-card']:active,
-  html.neumorph button.text-primary-foreground:not([class*='destructive']):active {
+  html.clay button[class*='bg-card']:active,
+  html.neumorph button.text-primary-foreground:not([class*='destructive']):active,
+  html.clay button.text-primary-foreground:not([class*='destructive']):active {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -456,7 +602,9 @@
   }
 
   html.neumorph button[class*='destructive'],
-  html.neumorph button.bg-destructive {
+  html.clay button[class*='destructive'],
+  html.neumorph button.bg-destructive,
+  html.clay button.bg-destructive {
     background: var(--destructive) !important;
     color: #fff !important;
     box-shadow:
@@ -466,11 +614,17 @@
 
   /* ——— Portals: Select / Dropdown / Dialog ——— */
   html.neumorph [data-radix-select-content],
+  html.clay [data-radix-select-content],
   html.neumorph [data-radix-dropdown-menu-content],
+  html.clay [data-radix-dropdown-menu-content],
   html.neumorph [role='listbox'],
+  html.clay [role='listbox'],
   html.neumorph [role='menu'],
+  html.clay [role='menu'],
   html.neumorph [role='dialog'].glass-panel,
-  html.neumorph [role='dialog'] {
+  html.clay [role='dialog'].glass-panel,
+  html.neumorph [role='dialog'],
+  html.clay [role='dialog'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     border: none !important;
@@ -482,25 +636,39 @@
   }
 
   html.neumorph [data-radix-select-content] .text-white,
+  html.clay [data-radix-select-content] .text-white,
   html.neumorph [data-radix-dropdown-menu-content] .text-white,
+  html.clay [data-radix-dropdown-menu-content] .text-white,
   html.neumorph [role='dialog'] .text-white,
+  html.clay [role='dialog'] .text-white,
   html.neumorph [role='dialog'].text-white,
+  html.clay [role='dialog'].text-white,
   html.neumorph [data-radix-select-content][class*='text-white'],
-  html.neumorph [role='dialog'][class*='text-white'] {
+  html.clay [data-radix-select-content][class*='text-white'],
+  html.neumorph [role='dialog'][class*='text-white'],
+  html.clay [role='dialog'][class*='text-white'] {
     color: var(--neu-text) !important;
   }
 
   html.neumorph [data-radix-select-content] [class*='text-white/'],
+  html.clay [data-radix-select-content] [class*='text-white/'],
   html.neumorph [data-radix-dropdown-menu-content] [class*='text-white/'],
+  html.clay [data-radix-dropdown-menu-content] [class*='text-white/'],
   html.neumorph [role='dialog'] [class*='text-white/'],
-  html.neumorph [role='dialog'] .text-muted-foreground {
+  html.clay [role='dialog'] [class*='text-white/'],
+  html.neumorph [role='dialog'] .text-muted-foreground,
+  html.clay [role='dialog'] .text-muted-foreground {
     color: var(--neu-muted) !important;
   }
 
   html.neumorph [data-radix-select-item]:focus,
+  html.clay [data-radix-select-item]:focus,
   html.neumorph [data-radix-dropdown-menu-item]:focus,
+  html.clay [data-radix-dropdown-menu-item]:focus,
   html.neumorph [role='option']:focus,
-  html.neumorph [data-highlighted] {
+  html.clay [role='option']:focus,
+  html.neumorph [data-highlighted],
+  html.clay [data-highlighted] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -509,13 +677,17 @@
   }
 
   html.neumorph [role='dialog'] h2,
+  html.clay [role='dialog'] h2,
   html.neumorph [role='dialog'] h3,
-  html.neumorph [role='dialog'] label {
+  html.clay [role='dialog'] h3,
+  html.neumorph [role='dialog'] label,
+  html.clay [role='dialog'] label {
     color: var(--neu-text) !important;
   }
 
   /* Page tabs */
-  html.neumorph .page-tab {
+  html.neumorph .page-tab,
+  html.clay .page-tab {
     overflow: visible !important;
     border-radius: 1rem !important;
     background: var(--neu-surface) !important;
@@ -525,13 +697,15 @@
       -5px -5px 10px var(--neu-shadow-light);
   }
 
-  html.neumorph .page-tab:not(.page-tab--active) button {
+  html.neumorph .page-tab:not(.page-tab--active) button,
+  html.clay .page-tab:not(.page-tab--active) button {
     color: var(--neu-text) !important;
     background: transparent !important;
     box-shadow: none !important;
   }
 
-  html.neumorph .page-tab.page-tab--active {
+  html.neumorph .page-tab.page-tab--active,
+  html.clay .page-tab.page-tab--active {
     overflow: hidden !important;
     border-radius: 1rem !important;
     background: var(--neu-surface) !important;
@@ -540,14 +714,16 @@
     box-shadow: none !important;
   }
 
-  html.neumorph .page-tab.page-tab--active button {
+  html.neumorph .page-tab.page-tab--active button,
+  html.clay .page-tab.page-tab--active button {
     color: var(--neu-text) !important;
     background: transparent !important;
     box-shadow: none !important;
   }
 
   /* Room for tab shadows inside the horizontal scroll strip */
-  html.neumorph .page-tab-strip {
+  html.neumorph .page-tab-strip,
+  html.clay .page-tab-strip {
     overflow-x: auto;
     overflow-y: visible;
     padding-block: 0.65rem;
@@ -556,41 +732,44 @@
     gap: 0.65rem;
   }
 
-  html.neumorph .last-sync-label {
-    color: var(--neu-muted) !important;
-  }
-
   /* Folder grid — force neu over inline accent fills */
   html.neumorph .glass-folder,
-  html.neumorph .glass-folder-tab {
+  html.clay .glass-folder,
+  html.neumorph .glass-folder-tab,
+  html.clay .glass-folder-tab {
     background: var(--neu-surface) !important;
     background-image: none !important;
     border: none !important;
     color: var(--neu-text) !important;
   }
 
-  html.neumorph .glass-folder {
+  html.neumorph .glass-folder,
+  html.clay .glass-folder {
     box-shadow:
       8px 8px 16px var(--neu-shadow-dark),
       -8px -8px 16px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .glass-folder-tab {
+  html.neumorph .glass-folder-tab,
+  html.clay .glass-folder-tab {
     box-shadow:
       4px 4px 8px var(--neu-shadow-dark),
       -4px -4px 8px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .glass-folder svg {
+  html.neumorph .glass-folder svg,
+  html.clay .glass-folder svg {
     color: var(--neu-text) !important;
     fill: color-mix(in oklab, var(--neu-text) 12%, transparent) !important;
   }
 
-  html.neumorph .folder-tile-label {
+  html.neumorph .folder-tile-label,
+  html.clay .folder-tile-label {
     color: var(--neu-text) !important;
   }
 
-  html.neumorph .folder-count {
+  html.neumorph .folder-count,
+  html.clay .folder-count {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     backdrop-filter: none !important;
@@ -599,7 +778,8 @@
       inset -2px -2px 4px var(--neu-shadow-light);
   }
 
-  html.neumorph .add-board-tile {
+  html.neumorph .add-board-tile,
+  html.clay .add-board-tile {
     background: var(--neu-surface) !important;
     border: none !important;
     color: var(--neu-muted) !important;
@@ -609,14 +789,16 @@
       -8px -8px 16px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .add-board-tile:hover {
+  html.neumorph .add-board-tile:hover,
+  html.clay .add-board-tile:hover {
     color: var(--neu-text) !important;
     box-shadow:
       4px 4px 10px var(--neu-shadow-dark),
       -4px -4px 10px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .add-board-tile .add-board-plus {
+  html.neumorph .add-board-tile .add-board-plus,
+  html.clay .add-board-tile .add-board-plus {
     border-color: transparent !important;
     background: var(--neu-surface);
     box-shadow:
@@ -626,22 +808,27 @@
 
   /* Expanded board (double-click) modal */
   html.neumorph .expand-dialog[role='dialog'],
-  html.neumorph .expand-dialog {
+  html.clay .expand-dialog[role='dialog'],
+  html.neumorph .expand-dialog,
+  html.clay .expand-dialog {
     background: transparent !important;
     box-shadow: none !important;
     border: none !important;
   }
 
-  html.neumorph .expand-backdrop {
+  html.neumorph .expand-backdrop,
+  html.clay .expand-backdrop {
     background: rgb(45 52 63 / 0.28) !important;
     backdrop-filter: blur(6px) !important;
   }
 
-  html.neumorph .expand-dialog .glass-icon-btn {
+  html.neumorph .expand-dialog .glass-icon-btn,
+  html.clay .expand-dialog .glass-icon-btn {
     border-radius: 9999px !important;
   }
 
-  html.neumorph .expand-board-shell {
+  html.neumorph .expand-board-shell,
+  html.clay .expand-board-shell {
     overflow: hidden;
     background: var(--neu-surface);
     border-radius: 1.75rem !important;
@@ -652,14 +839,16 @@
       -14px -14px 32px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .expand-board-shell .glass-panel {
+  html.neumorph .expand-board-shell .glass-panel,
+  html.clay .expand-board-shell .glass-panel {
     border-radius: 1.75rem !important;
     box-shadow: none !important;
     background: transparent !important;
   }
 
   /* Dock icon faces — same raised / inset language as calendar day tiles */
-  html.neumorph .dock-icon-face {
+  html.neumorph .dock-icon-face,
+  html.clay .dock-icon-face {
     background: var(--neu-surface) !important;
     background-image: none !important;
     color: var(--neu-text) !important;
@@ -669,13 +858,15 @@
       -3px -3px 6px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .dock-icon-face:hover {
+  html.neumorph .dock-icon-face:hover,
+  html.clay .dock-icon-face:hover {
     box-shadow:
       2px 2px 5px var(--neu-shadow-dark),
       -2px -2px 5px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .dock-icon-face[data-active='true'] {
+  html.neumorph .dock-icon-face[data-active='true'],
+  html.clay .dock-icon-face[data-active='true'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -684,7 +875,9 @@
   }
 
   html.neumorph .dock-icon-face[data-active='true'].ring-2,
-  html.neumorph .dock-icon-face.ring-2 {
+  html.clay .dock-icon-face[data-active='true'].ring-2,
+  html.neumorph .dock-icon-face.ring-2,
+  html.clay .dock-icon-face.ring-2 {
     --tw-ring-shadow: 0 0 #0000 !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
     box-shadow:
@@ -694,18 +887,23 @@
 
   /* Kill primary gradients on dock faces in neu mode */
   html.neumorph .dock-icon-face[class*='from-primary'],
+  html.clay .dock-icon-face[class*='from-primary'],
   html.neumorph .dock-icon-face[class*='to-primary'],
-  html.neumorph .dock-icon-face[class*='bg-gradient'] {
+  html.clay .dock-icon-face[class*='to-primary'],
+  html.neumorph .dock-icon-face[class*='bg-gradient'],
+  html.clay .dock-icon-face[class*='bg-gradient'] {
     background: var(--neu-surface) !important;
     background-image: none !important;
   }
 
-  html.neumorph .dock-item .dock-active-dot {
+  html.neumorph .dock-item .dock-active-dot,
+  html.clay .dock-item .dock-active-dot {
     background: var(--neu-text);
     box-shadow: none;
   }
 
-  html.neumorph .page-dock {
+  html.neumorph .page-dock,
+  html.clay .page-dock {
     box-shadow:
       8px 8px 16px var(--neu-shadow-dark),
       -8px -8px 16px var(--neu-shadow-light) !important;
@@ -713,7 +911,9 @@
 
   /* Settings / form chrome that used dark glass fills */
   html.neumorph .neu-page [class*='bg-black/'],
-  html.neumorph .glass-panel [class*='bg-black/'] {
+  html.clay .neu-page [class*='bg-black/'],
+  html.neumorph .glass-panel [class*='bg-black/'],
+  html.clay .glass-panel [class*='bg-black/'] {
     background: var(--neu-surface) !important;
     box-shadow:
       inset 3px 3px 6px var(--neu-shadow-dark),
@@ -721,12 +921,15 @@
   }
 
   html.neumorph .neu-page [class*='border-white/'],
-  html.neumorph .glass-panel [class*='border-white/'] {
+  html.clay .neu-page [class*='border-white/'],
+  html.neumorph .glass-panel [class*='border-white/'],
+  html.clay .glass-panel [class*='border-white/'] {
     border-color: transparent !important;
   }
 
   /* Filter tabs (Todos All/Active/Done) — inset track, raised active */
-  html.neumorph .neu-tabs {
+  html.neumorph .neu-tabs,
+  html.clay .neu-tabs {
     background: var(--neu-surface) !important;
     color: var(--neu-muted);
     box-shadow:
@@ -734,7 +937,8 @@
       inset -4px -4px 8px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .neu-tabs [data-state='active'] {
+  html.neumorph .neu-tabs [data-state='active'],
+  html.clay .neu-tabs [data-state='active'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -744,7 +948,9 @@
 
   /* Todos / Notes cards — raised + readable text */
   html.neumorph .neu-page .rounded-2xl.border.bg-card,
-  html.neumorph .neu-page [class*='bg-card'] {
+  html.clay .neu-page .rounded-2xl.border.bg-card,
+  html.neumorph .neu-page [class*='bg-card'],
+  html.clay .neu-page [class*='bg-card'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     border: none !important;
@@ -754,20 +960,44 @@
       -8px -8px 16px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .neu-page .rounded-2xl.border.bg-card *,
+  /* Force neu text on card chrome, but never on Quill note previews
+     (those keep inline colors / .ql-color-* from the editor). */
+  html.neumorph .neu-page .rounded-2xl.border.bg-card *:not(.note-preview-quill):not(.note-preview-quill *),
+  html.clay .neu-page .rounded-2xl.border.bg-card *:not(.note-preview-quill):not(.note-preview-quill *),
   html.neumorph .neu-page [class*='bg-card'] .text-white,
+  html.clay .neu-page [class*='bg-card'] .text-white,
   html.neumorph .neu-page [class*='bg-card'] h3,
-  html.neumorph .neu-page [class*='bg-card'] p {
+  html.clay .neu-page [class*='bg-card'] h3,
+  html.neumorph .neu-page [class*='bg-card'] > * > p,
+  html.clay .neu-page [class*='bg-card'] > * > p,
+  html.neumorph .neu-page [class*='bg-card'] p:not(.note-preview-quill p),
+  html.clay .neu-page [class*='bg-card'] p:not(.note-preview-quill p) {
     color: var(--neu-text) !important;
   }
 
   html.neumorph .neu-page [class*='bg-card'] [class*='text-white/'],
-  html.neumorph .neu-page [class*='bg-card'] .text-muted-foreground {
+  html.clay .neu-page [class*='bg-card'] [class*='text-white/'],
+  html.neumorph .neu-page [class*='bg-card'] .text-muted-foreground,
+  html.clay .neu-page [class*='bg-card'] .text-muted-foreground {
     color: var(--neu-muted) !important;
   }
 
+  /* Low-priority (muted) badges — keep contrast on light neu */
+  html.neumorph [data-badge='muted'],
+  html.clay [data-badge='muted'] {
+    color: #1e293b !important;
+    background-color: rgb(100 116 139 / 0.22) !important;
+  }
+
+  html.neumorph.dark [data-badge='muted'],
+  html.clay.dark [data-badge='muted'] {
+    color: #e2e8f0 !important;
+    background-color: rgb(148 163 184 / 0.25) !important;
+  }
+
   /* Calendar day cells */
-  html.neumorph .cal-day {
+  html.neumorph .cal-day,
+  html.clay .cal-day {
     background: var(--neu-surface);
     color: var(--neu-text) !important;
     box-shadow:
@@ -775,13 +1005,15 @@
       -3px -3px 6px var(--neu-shadow-light);
   }
 
-  html.neumorph .cal-day:hover {
+  html.neumorph .cal-day:hover,
+  html.clay .cal-day:hover {
     box-shadow:
       2px 2px 5px var(--neu-shadow-dark),
       -2px -2px 5px var(--neu-shadow-light);
   }
 
-  html.neumorph .cal-day--selected {
+  html.neumorph .cal-day--selected,
+  html.clay .cal-day--selected {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -789,7 +1021,8 @@
       inset -3px -3px 7px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .cal-day--today:not(.cal-day--selected) {
+  html.neumorph .cal-day--today:not(.cal-day--selected),
+  html.clay .cal-day--today:not(.cal-day--selected) {
     box-shadow:
       3px 3px 6px var(--neu-shadow-dark),
       -3px -3px 6px var(--neu-shadow-light),
@@ -797,7 +1030,8 @@
   }
 
   /* Themed date picker (forms) */
-  html.neumorph .date-picker-trigger {
+  html.neumorph .date-picker-trigger,
+  html.clay .date-picker-trigger {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     border: none !important;
@@ -811,7 +1045,8 @@
     pointer-events: auto !important;
   }
 
-  html.neumorph .date-picker-panel {
+  html.neumorph .date-picker-panel,
+  html.clay .date-picker-panel {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     border: none !important;
@@ -821,37 +1056,46 @@
       -8px -8px 20px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .date-picker-panel [class*='text-white'] {
+  html.neumorph .date-picker-panel [class*='text-white'],
+  html.clay .date-picker-panel [class*='text-white'] {
     color: var(--neu-text) !important;
   }
 
-  html.neumorph .date-picker-panel [class*='text-white/'] {
+  html.neumorph .date-picker-panel [class*='text-white/'],
+  html.clay .date-picker-panel [class*='text-white/'] {
     color: var(--neu-muted) !important;
   }
 
-  html.neumorph .date-picker-day {
+  html.neumorph .date-picker-day,
+  html.clay .date-picker-day {
     color: var(--neu-text) !important;
   }
 
-  html.neumorph .date-picker-day:hover {
+  html.neumorph .date-picker-day:hover,
+  html.clay .date-picker-day:hover {
     background: color-mix(in oklab, var(--neu-text) 6%, var(--neu-surface)) !important;
   }
 
-  html.neumorph .date-picker-day--selected {
+  html.neumorph .date-picker-day--selected,
+  html.clay .date-picker-day--selected {
     background: var(--neu-surface) !important;
     box-shadow:
       inset 3px 3px 7px var(--neu-shadow-dark),
       inset -3px -3px 7px var(--neu-shadow-light) !important;
   }
 
-  html.neumorph .date-picker-day--today:not(.date-picker-day--selected) {
+  html.neumorph .date-picker-day--today:not(.date-picker-day--selected),
+  html.clay .date-picker-day--today:not(.date-picker-day--selected) {
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--neu-text) 28%, transparent);
   }
 
   /* Todo checkboxes — raised empty, inset when checked */
   html.neumorph .neu-check,
+  html.clay .neu-check,
   html.neumorph button[role='checkbox'],
-  html.neumorph [role='checkbox'] {
+  html.clay button[role='checkbox'],
+  html.neumorph [role='checkbox'],
+  html.clay [role='checkbox'] {
     width: 1.35rem !important;
     height: 1.35rem !important;
     border-radius: 0.55rem !important;
@@ -864,9 +1108,13 @@
   }
 
   html.neumorph .neu-check[data-state='checked'],
+  html.clay .neu-check[data-state='checked'],
   html.neumorph .neu-check--checked,
+  html.clay .neu-check--checked,
   html.neumorph button[role='checkbox'][data-state='checked'],
-  html.neumorph [role='checkbox'][data-state='checked'] {
+  html.clay button[role='checkbox'][data-state='checked'],
+  html.neumorph [role='checkbox'][data-state='checked'],
+  html.clay [role='checkbox'][data-state='checked'] {
     background: var(--neu-surface) !important;
     color: var(--neu-text) !important;
     box-shadow:
@@ -875,7 +1123,801 @@
   }
 
   html.neumorph .neu-check svg,
-  html.neumorph [role='checkbox'] svg {
+  html.clay .neu-check svg,
+  html.neumorph [role='checkbox'] svg,
+  html.clay [role='checkbox'] svg {
     color: var(--neu-text) !important;
+  }
+
+  /* —— Note editor (Quill) —— */
+  .note-editor-quill {
+    /* Glass mode: provide frosted surface but avoid the hard `glass-panel` border. */
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 50%),
+      color-mix(in oklab, var(--glass-tint) 18%, rgb(20 20 20 / 0.42));
+    border: none !important;
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.28);
+  }
+
+  .note-editor-quill .ql-toolbar.ql-snow,
+  .note-editor-quill .ql-container.ql-snow,
+  .note-editor-quill .ql-editor {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+  }
+
+  .note-editor-quill .ql-toolbar.ql-snow {
+    border: none;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    background: transparent;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .note-editor-quill .ql-container.ql-snow {
+    border: none;
+    font-size: 0.95rem;
+    min-height: 18rem;
+  }
+
+  .note-editor-quill .ql-editor {
+    min-height: 18rem;
+    padding: 1rem 1.1rem;
+    color: var(--foreground);
+  }
+
+  .note-editor-quill .ql-editor.ql-blank::before {
+    color: var(--muted-foreground);
+    font-style: normal;
+  }
+
+  .note-editor-quill .ql-snow .ql-stroke {
+    stroke: rgb(255 255 255 / 0.7);
+  }
+
+  .note-editor-quill .ql-snow .ql-fill {
+    fill: rgb(255 255 255 / 0.7);
+  }
+
+  .note-editor-quill .ql-snow .ql-picker {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .note-editor-quill .ql-snow .ql-picker-options {
+    /* Quill picker dropdown: match our glass surface and avoid hard borders. */
+    /* Note: Quill’s own snow theme uses `.ql-toolbar.ql-snow .ql-picker-options`
+       with `background-color:#fff`. We override with `!important` to ensure the
+       glass styling is visible. */
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 50%),
+      color-mix(in oklab, var(--glass-tint) 18%, rgb(20 20 20 / 0.42));
+    border: none !important;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.28);
+    background-color: transparent !important;
+  }
+
+  /* Make sure the toolbar dropdown itself (color/background pickers) is themed. */
+  .note-editor-quill .ql-toolbar.ql-snow .ql-picker-options {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 50%),
+      color-mix(in oklab, var(--glass-tint) 18%, rgb(20 20 20 / 0.42)) !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.28) !important;
+    padding: 0.4rem 0.55rem;
+  }
+
+  .note-editor-quill .ql-toolbar.ql-snow .ql-picker-item,
+  .note-editor-quill .ql-toolbar.ql-snow .ql-picker-label {
+    color: var(--foreground) !important;
+  }
+
+  .note-editor-quill .ql-snow .ql-picker-item,
+  .note-editor-quill .ql-snow .ql-picker-label {
+    color: var(--foreground) !important;
+  }
+
+  .note-editor-quill .ql-snow.ql-toolbar button:hover,
+  .note-editor-quill .ql-snow.ql-toolbar button.ql-active,
+  .note-editor-quill .ql-snow.ql-toolbar .ql-picker-label:hover,
+  .note-editor-quill .ql-snow.ql-toolbar .ql-picker-label.ql-active {
+    color: rgb(255 255 255 / 0.95);
+  }
+
+  .note-editor-quill .ql-snow.ql-toolbar button:hover .ql-stroke,
+  .note-editor-quill .ql-snow.ql-toolbar button.ql-active .ql-stroke {
+    stroke: rgb(255 255 255 / 0.95);
+  }
+
+  .note-editor-quill .ql-snow.ql-toolbar button:hover .ql-fill,
+  .note-editor-quill .ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: rgb(255 255 255 / 0.95);
+  }
+
+  html.neumorph .note-editor-quill,
+  html.clay .note-editor-quill {
+    background: var(--neu-surface) !important;
+    border: none !important;
+    box-shadow:
+      8px 8px 18px var(--neu-shadow-dark),
+      -6px -6px 14px var(--neu-shadow-light) !important;
+  }
+
+  html.neumorph .note-editor-quill .ql-toolbar.ql-snow,
+  html.clay .note-editor-quill .ql-toolbar.ql-snow {
+    border-bottom: none;
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--neu-text) 10%, transparent);
+  }
+
+  /* Default editor text only — do not !important so Quill color spans win. */
+  html.neumorph .note-editor-quill .ql-editor,
+  html.clay .note-editor-quill .ql-editor {
+    color: var(--neu-text);
+  }
+
+  html.neumorph .note-editor-quill .ql-editor.ql-blank::before,
+  html.clay .note-editor-quill .ql-editor.ql-blank::before {
+    color: var(--neu-muted) !important;
+  }
+
+  html.neumorph .note-editor-quill .ql-snow .ql-stroke,
+  html.clay .note-editor-quill .ql-snow .ql-stroke {
+    stroke: var(--neu-muted);
+  }
+
+  html.neumorph .note-editor-quill .ql-snow .ql-fill,
+  html.clay .note-editor-quill .ql-snow .ql-fill {
+    fill: var(--neu-muted);
+  }
+
+  html.neumorph .note-editor-quill .ql-snow .ql-picker,
+  html.clay .note-editor-quill .ql-snow .ql-picker {
+    color: var(--neu-text);
+  }
+
+  html.neumorph .note-editor-quill .ql-snow .ql-picker-options,
+  html.clay .note-editor-quill .ql-snow .ql-picker-options {
+    background: var(--neu-surface);
+    border: none !important;
+    border-radius: 0.75rem;
+    box-shadow:
+      8px 8px 18px var(--neu-shadow-dark),
+      -6px -6px 14px var(--neu-shadow-light);
+    background-color: transparent !important;
+  }
+
+  html.neumorph .note-editor-quill .ql-snow .ql-picker-item,
+  html.clay .note-editor-quill .ql-snow .ql-picker-item,
+  html.neumorph .note-editor-quill .ql-snow .ql-picker-label,
+  html.clay .note-editor-quill .ql-snow .ql-picker-label {
+    color: var(--neu-text) !important;
+  }
+
+  html.neumorph .note-editor-quill .ql-snow.ql-toolbar button:hover .ql-stroke,
+  html.clay .note-editor-quill .ql-snow.ql-toolbar button:hover .ql-stroke,
+  html.neumorph .note-editor-quill .ql-snow.ql-toolbar button.ql-active .ql-stroke,
+  html.clay .note-editor-quill .ql-snow.ql-toolbar button.ql-active .ql-stroke {
+    stroke: var(--neu-text);
+  }
+
+  html.neumorph .note-editor-quill .ql-snow.ql-toolbar button:hover .ql-fill,
+  html.clay .note-editor-quill .ql-snow.ql-toolbar button:hover .ql-fill,
+  html.neumorph .note-editor-quill .ql-snow.ql-toolbar button.ql-active .ql-fill,
+  html.clay .note-editor-quill .ql-snow.ql-toolbar button.ql-active .ql-fill {
+    fill: var(--neu-text);
+  }
+
+  html.neumorph .note-editor-title,
+  html.clay .note-editor-title {
+    background: var(--neu-surface) !important;
+    color: var(--neu-text) !important;
+    border: none !important;
+    box-shadow:
+      inset 4px 4px 8px var(--neu-shadow-dark),
+      inset -4px -4px 8px var(--neu-shadow-light) !important;
+  }
+
+  /* —— Note card preview (render Quill HTML) —— */
+  .note-preview-quill {
+    color: var(--foreground);
+    line-height: 1.35;
+  }
+
+  .note-preview-quill p {
+    margin: 0;
+  }
+
+  html.neumorph .note-preview-quill,
+  html.clay .note-preview-quill {
+    color: var(--neu-text);
+  }
+
+  /* Quill snow scopes colors under `.ql-editor`; mirror them for card previews. */
+  .note-preview-quill .ql-color-white {
+    color: #fff !important;
+  }
+  .note-preview-quill .ql-color-red {
+    color: #e60000 !important;
+  }
+  .note-preview-quill .ql-color-orange {
+    color: #f90 !important;
+  }
+  .note-preview-quill .ql-color-yellow {
+    color: #ff0 !important;
+  }
+  .note-preview-quill .ql-color-green {
+    color: #008a00 !important;
+  }
+  .note-preview-quill .ql-color-blue {
+    color: #06c !important;
+  }
+  .note-preview-quill .ql-color-purple {
+    color: #93f !important;
+  }
+  .note-preview-quill .ql-bg-black {
+    background-color: #000 !important;
+  }
+  .note-preview-quill .ql-bg-red {
+    background-color: #e60000 !important;
+  }
+  .note-preview-quill .ql-bg-orange {
+    background-color: #f90 !important;
+  }
+  .note-preview-quill .ql-bg-yellow {
+    background-color: #ff0 !important;
+  }
+  .note-preview-quill .ql-bg-green {
+    background-color: #008a00 !important;
+  }
+  .note-preview-quill .ql-bg-blue {
+    background-color: #06c !important;
+  }
+  .note-preview-quill .ql-bg-purple {
+    background-color: #93f !important;
+  }
+
+  /* Clay look: chunkier radius + soft outer shadow + top-left inner highlight */
+  html.clay .glass-panel,
+  html.clay .glass-folder,
+  html.clay .glass-folder-tab,
+  html.clay .glass-rail-btn,
+  html.clay .page-dock,
+  html.clay .glass-icon-btn,
+  html.clay .neu-page .rounded-2xl.border.bg-card,
+  html.clay .neu-page [class*='bg-card'],
+  html.clay .note-editor-quill,
+  html.clay .date-picker-panel,
+  html.clay .cal-day {
+    border: none !important;
+    border-radius: 1.35rem !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--clay-surface) !important;
+    color: var(--clay-text) !important;
+    box-shadow:
+      0 14px 32px var(--clay-shadow),
+      0 4px 10px rgb(0 0 0 / 0.08),
+      inset 0 2px 3px var(--clay-highlight) !important;
+  }
+
+  html.clay .glass-rail-btn,
+  html.clay .glass-icon-btn {
+    border-radius: 999px !important;
+  }
+
+  html.clay .glass-rail-btn:hover,
+  html.clay .glass-icon-btn:hover,
+  html.clay .glass-rail-btn[data-active='true'],
+  html.clay .glass-icon-btn[data-active='true'] {
+    box-shadow:
+      0 10px 22px var(--clay-shadow),
+      inset 0 1px 2px var(--clay-highlight) !important;
+  }
+
+  html.clay .glass-rail-btn:active,
+  html.clay .glass-icon-btn:active,
+  html.clay button.bg-primary:active,
+  html.clay button[class*='bg-primary']:active {
+    box-shadow:
+      inset 0 4px 10px var(--clay-shadow),
+      inset 0 -1px 0 var(--clay-highlight) !important;
+  }
+
+  html.clay input,
+  html.clay textarea,
+  html.clay .neu-search,
+  html.clay .note-editor-title,
+  html.clay button[role='combobox'] {
+    border: none !important;
+    border-radius: 1.1rem !important;
+    background: var(--clay-surface) !important;
+    color: var(--clay-text) !important;
+    box-shadow:
+      inset 0 3px 8px var(--clay-shadow),
+      inset 0 -1px 0 var(--clay-highlight) !important;
+  }
+
+  html.clay .neu-topbar {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Preserve Quill colors on note cards under clay (same as neumorph exclusion) */
+  html.clay .neu-page [class*='bg-card'] .note-preview-quill {
+    color: var(--clay-text);
+  }
+
+  /* —— Neo-brutalism — opt-in via html.brutal —— */
+  html.brutal {
+    --brutal-surface: #f4f1ea;
+    --brutal-ink: #111111;
+    --brutal-shadow: #111111;
+    --brutal-muted: rgb(17 17 17 / 0.62);
+    --brutal-secondary: #ffffff;
+    --neu-surface: var(--brutal-surface);
+    --neu-shadow-dark: var(--brutal-shadow);
+    --neu-shadow-light: transparent;
+    --neu-text: var(--brutal-ink);
+    --neu-muted: var(--brutal-muted);
+    --background: var(--brutal-surface);
+    --foreground: var(--brutal-ink);
+    --card: var(--brutal-surface);
+    --card-foreground: var(--brutal-ink);
+    --popover: var(--brutal-surface);
+    --popover-foreground: var(--brutal-ink);
+    --secondary: var(--brutal-secondary);
+    --secondary-foreground: var(--brutal-ink);
+    --muted: var(--brutal-secondary);
+    --muted-foreground: var(--brutal-muted);
+    --accent: var(--brutal-secondary);
+    --accent-foreground: var(--brutal-ink);
+    --border: var(--brutal-ink);
+    --input: transparent;
+  }
+
+  html.brutal.dark {
+    --brutal-surface: #1c1c1c;
+    --brutal-ink: #f5f5f0;
+    --brutal-shadow: #f5f5f0;
+    --brutal-muted: rgb(245 245 240 / 0.62);
+    --brutal-secondary: #2a2a2a;
+    --neu-surface: var(--brutal-surface);
+    --neu-shadow-dark: var(--brutal-shadow);
+    --neu-shadow-light: transparent;
+    --neu-text: var(--brutal-ink);
+    --neu-muted: var(--brutal-muted);
+    --background: var(--brutal-surface);
+    --foreground: var(--brutal-ink);
+    --card: var(--brutal-surface);
+    --card-foreground: var(--brutal-ink);
+    --popover: var(--brutal-surface);
+    --popover-foreground: var(--brutal-ink);
+    --secondary: var(--brutal-secondary);
+    --secondary-foreground: var(--brutal-ink);
+    --muted: var(--brutal-secondary);
+    --muted-foreground: var(--brutal-muted);
+    --accent: var(--brutal-secondary);
+    --accent-foreground: var(--brutal-ink);
+    --border: var(--brutal-ink);
+    --input: transparent;
+  }
+
+  html.brutal .glass-panel,
+  html.brutal .glass-folder,
+  html.brutal .glass-folder-tab,
+  html.brutal .glass-rail-btn,
+  html.brutal .page-dock,
+  html.brutal .glass-icon-btn,
+  html.brutal .neu-page .rounded-2xl.border.bg-card,
+  html.brutal .neu-page [class*='bg-card'],
+  html.brutal .note-editor-quill,
+  html.brutal .date-picker-panel,
+  html.brutal .cal-day {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--brutal-surface) !important;
+    color: var(--brutal-ink) !important;
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    box-shadow: 4px 4px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal .glass-folder-tab {
+    border-bottom: none !important;
+    box-shadow: 3px 3px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal .glass-rail-btn,
+  html.brutal .glass-icon-btn {
+    border-radius: 0.35rem !important;
+    color: var(--brutal-ink) !important;
+  }
+
+  html.brutal .glass-rail-btn:hover,
+  html.brutal .glass-icon-btn:hover {
+    background: var(--brutal-secondary) !important;
+    box-shadow: 3px 3px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal .glass-rail-btn[data-active='true'],
+  html.brutal .glass-rail-btn.active,
+  html.brutal .glass-icon-btn[data-active='true'],
+  html.brutal .glass-icon-btn[data-state='open'],
+  html.brutal .glass-icon-btn[aria-expanded='true'],
+  html.brutal .glass-rail-btn:active,
+  html.brutal .glass-icon-btn:active {
+    background: var(--brutal-secondary) !important;
+    box-shadow: 1px 1px 0 var(--brutal-shadow) !important;
+    transform: translate(1px, 1px);
+  }
+
+  html.brutal .page-dock::after {
+    display: none;
+  }
+
+  html.brutal .glass-panel,
+  html.brutal .glass-folder,
+  html.brutal .neu-page {
+    color: var(--brutal-ink);
+  }
+
+  html.brutal .glass-panel .text-white,
+  html.brutal .glass-folder .text-white,
+  html.brutal .neu-page.text-white,
+  html.brutal .neu-page .text-white,
+  html.brutal .page-dock .text-white,
+  html.brutal .glass-panel.text-white,
+  html.brutal .w-full.text-white {
+    color: var(--brutal-ink) !important;
+  }
+
+  html.brutal .glass-panel [class*='text-white/'],
+  html.brutal .glass-folder [class*='text-white/'],
+  html.brutal .neu-page [class*='text-white/'],
+  html.brutal .glass-panel .text-muted-foreground,
+  html.brutal .neu-page .text-muted-foreground {
+    color: var(--brutal-muted) !important;
+  }
+
+  html.brutal input,
+  html.brutal textarea,
+  html.brutal .neu-search,
+  html.brutal .note-editor-title,
+  html.brutal button[role='combobox'],
+  html.brutal .glass-panel input,
+  html.brutal .glass-panel textarea,
+  html.brutal .glass-panel [data-slot='select-trigger'],
+  html.brutal .glass-panel button[role='combobox'],
+  html.brutal .neu-page input,
+  html.brutal .neu-page textarea,
+  html.brutal .neu-page button[role='combobox'] {
+    background: var(--brutal-secondary) !important;
+    color: var(--brutal-ink) !important;
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    box-shadow: 3px 3px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal input::placeholder,
+  html.brutal textarea::placeholder,
+  html.brutal .neu-search::placeholder {
+    color: var(--brutal-muted) !important;
+  }
+
+  html.brutal input:focus,
+  html.brutal input:focus-visible,
+  html.brutal textarea:focus,
+  html.brutal textarea:focus-visible,
+  html.brutal .neu-search:focus,
+  html.brutal .neu-search:focus-visible,
+  html.brutal button[role='combobox'][data-state='open'],
+  html.brutal button[role='combobox']:focus,
+  html.brutal button[role='combobox']:focus-visible {
+    outline: none !important;
+    box-shadow: 2px 2px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal .neu-topbar {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  html.brutal button.bg-primary,
+  html.brutal a.bg-primary,
+  html.brutal button[class*='bg-primary'],
+  html.brutal button.bg-secondary,
+  html.brutal button[class*='bg-secondary'],
+  html.brutal button[class*='bg-card'],
+  html.brutal button.text-primary-foreground:not([class*='destructive']) {
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    box-shadow: 3px 3px 0 var(--brutal-shadow) !important;
+    color: var(--brutal-ink) !important;
+  }
+
+  html.brutal button.bg-primary,
+  html.brutal a.bg-primary,
+  html.brutal button[class*='bg-primary'] {
+    background: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+  }
+
+  html.brutal button.bg-secondary,
+  html.brutal button[class*='bg-secondary'],
+  html.brutal button[class*='bg-card'] {
+    background: var(--brutal-secondary) !important;
+  }
+
+  html.brutal button.bg-primary:hover,
+  html.brutal button[class*='bg-primary']:hover,
+  html.brutal button.bg-secondary:hover,
+  html.brutal button[class*='bg-card']:hover,
+  html.brutal button.text-primary-foreground:not([class*='destructive']):hover {
+    box-shadow: 2px 2px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal button.bg-primary:active,
+  html.brutal button[class*='bg-primary']:active,
+  html.brutal button.bg-secondary:active,
+  html.brutal button[class*='bg-card']:active,
+  html.brutal button.text-primary-foreground:not([class*='destructive']):active {
+    box-shadow: 0 0 0 var(--brutal-shadow) !important;
+    transform: translate(2px, 2px);
+  }
+
+  html.brutal button[class*='destructive'],
+  html.brutal button.bg-destructive {
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    box-shadow: 3px 3px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal [data-radix-select-content],
+  html.brutal [data-radix-dropdown-menu-content],
+  html.brutal [role='listbox'],
+  html.brutal [role='menu'],
+  html.brutal [role='dialog'].glass-panel,
+  html.brutal [role='dialog'] {
+    background: var(--brutal-surface) !important;
+    color: var(--brutal-ink) !important;
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    backdrop-filter: none !important;
+    box-shadow: 6px 6px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal [data-radix-select-content] .text-white,
+  html.brutal [data-radix-dropdown-menu-content] .text-white,
+  html.brutal [role='dialog'] .text-white,
+  html.brutal [role='dialog'].text-white {
+    color: var(--brutal-ink) !important;
+  }
+
+  html.brutal [data-radix-select-content] [class*='text-white/'],
+  html.brutal [data-radix-dropdown-menu-content] [class*='text-white/'],
+  html.brutal [role='dialog'] [class*='text-white/'],
+  html.brutal [role='dialog'] .text-muted-foreground {
+    color: var(--brutal-muted) !important;
+  }
+
+  /* Card chrome text, but never wipe Quill preview colors */
+  html.brutal .neu-page .rounded-2xl.border.bg-card *:not(.note-preview-quill):not(.note-preview-quill *),
+  html.brutal .neu-page [class*='bg-card'] .text-white,
+  html.brutal .neu-page [class*='bg-card'] h3,
+  html.brutal .neu-page [class*='bg-card'] > * > p,
+  html.brutal .neu-page [class*='bg-card'] p:not(.note-preview-quill p) {
+    color: var(--brutal-ink) !important;
+  }
+
+  html.brutal .neu-page [class*='bg-card'] [class*='text-white/'],
+  html.brutal .neu-page [class*='bg-card'] .text-muted-foreground {
+    color: var(--brutal-muted) !important;
+  }
+
+  html.brutal .neu-page [class*='bg-card'] .note-preview-quill {
+    color: var(--brutal-ink);
+  }
+
+  html.brutal [data-badge='muted'] {
+    color: var(--brutal-ink) !important;
+    background-color: var(--brutal-secondary) !important;
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.25rem !important;
+  }
+
+  html.brutal .cal-day:hover {
+    background: var(--brutal-secondary) !important;
+  }
+
+  html.brutal .cal-day--selected {
+    background: var(--brutal-secondary) !important;
+    box-shadow: 2px 2px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal .date-picker-trigger {
+    background: var(--brutal-secondary) !important;
+    color: var(--brutal-ink) !important;
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    box-shadow: 3px 3px 0 var(--brutal-shadow) !important;
+  }
+
+  html.brutal .note-editor-quill .ql-toolbar.ql-snow {
+    border: none !important;
+    border-bottom: 2px solid var(--brutal-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html.brutal .note-editor-quill .ql-container.ql-snow,
+  html.brutal .note-editor-quill .ql-editor {
+    border: none !important;
+    background: transparent !important;
+    color: var(--brutal-ink) !important;
+  }
+
+  html.brutal .note-editor-quill .ql-editor.ql-blank::before {
+    color: var(--brutal-muted) !important;
+  }
+
+  html.brutal .note-editor-quill .ql-snow .ql-stroke {
+    stroke: var(--brutal-ink);
+  }
+
+  html.brutal .note-editor-quill .ql-snow .ql-fill {
+    fill: var(--brutal-ink);
+  }
+
+  html.brutal .note-editor-quill .ql-snow .ql-picker {
+    color: var(--brutal-ink);
+  }
+
+  html.brutal .note-editor-quill .ql-snow .ql-picker-options,
+  html.brutal .note-editor-quill .ql-toolbar.ql-snow .ql-picker-options {
+    background: var(--brutal-surface) !important;
+    border: 2px solid var(--brutal-ink) !important;
+    border-radius: 0.35rem !important;
+    box-shadow: 4px 4px 0 var(--brutal-shadow) !important;
+  }
+
+  /* —— Full-screen walking pets (no stage box) —— */
+  .pet-field-btn {
+    display: inline-grid;
+    place-items: center;
+    height: 1.75rem;
+    width: 1.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(0 0 0 / 0.35);
+    color: rgb(255 255 255 / 0.9);
+    pointer-events: auto;
+    backdrop-filter: blur(8px);
+  }
+
+  .pet-field-btn:disabled {
+    opacity: 0.35;
+  }
+
+  html.neumorph .pet-field-btn,
+  html.clay .pet-field-btn {
+    background: var(--neu-surface);
+    color: var(--neu-text);
+    border: none;
+    backdrop-filter: none;
+    box-shadow:
+      3px 3px 6px var(--neu-shadow-dark),
+      -2px -2px 5px var(--neu-shadow-light);
+  }
+
+  html.brutal .pet-field-btn {
+    background: var(--brutal-secondary);
+    color: var(--brutal-ink);
+    border: 2px solid var(--brutal-ink);
+    border-radius: 0.25rem;
+    backdrop-filter: none;
+    box-shadow: 2px 2px 0 var(--brutal-shadow);
+  }
+
+  .pet-actor {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+  }
+
+  .pet-sprite {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: center bottom;
+  }
+
+  .pet-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .pet-sprite--sm {
+    width: 36px;
+    height: 27px;
+  }
+
+  .pet-sprite--md {
+    width: 48px;
+    height: 36px;
+  }
+
+  .pet-sprite.is-facing-left {
+    transform: scaleX(-1);
+  }
+
+  .pet-sprite.is-facing-left.is-reacting,
+  .pet-sprite.is-reacting {
+    animation: pet-react-bounce 0.45s ease;
+  }
+
+  .pet-sprite.is-facing-left.is-reacting {
+    animation-name: pet-react-bounce-flip;
+  }
+
+  @keyframes pet-react-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes pet-react-bounce-flip {
+    0%,
+    100% {
+      transform: scaleX(-1) translateY(0);
+    }
+    40% {
+      transform: scaleX(-1) translateY(-6px);
+    }
+  }
+
+  .pet-sprite.is-walking .pet-leg-a,
+  .pet-sprite.is-walking .pet-leg-c {
+    animation: pet-leg-swing 0.28s ease-in-out infinite alternate;
+    transform-origin: top center;
+  }
+
+  .pet-sprite.is-walking .pet-leg-b,
+  .pet-sprite.is-walking .pet-leg-d {
+    animation: pet-leg-swing 0.28s ease-in-out infinite alternate-reverse;
+    transform-origin: top center;
+  }
+
+  .pet-sprite.is-walking .pet-tail {
+    animation: pet-tail-wag 0.35s ease-in-out infinite alternate;
+  }
+
+  @keyframes pet-leg-swing {
+    from {
+      transform: rotate(-28deg);
+    }
+    to {
+      transform: rotate(28deg);
+    }
+  }
+
+  @keyframes pet-tail-wag {
+    from {
+      transform: rotate(-8deg);
+    }
+    to {
+      transform: rotate(10deg);
+    }
+  }
+
+  .pet-ball {
+    background: radial-gradient(circle at 30% 30%, #fff 0%, #ef4444 45%, #991b1b 100%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   }
 }

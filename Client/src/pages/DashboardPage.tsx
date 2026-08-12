@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { BoardCanvas } from '@/components/boards/BoardCanvas'
+import { NewTabClock } from '@/components/NewTabClock'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useGetBookmarksQuery } from '@/features/bookmarks/bookmarkApi'
 import { useGetBookmarkGroupsQuery } from '@/features/bookmarkGroups/bookmarkGroupApi'
 import { useGetSettingsQuery } from '@/features/settings/settingsApi'
+import { selectAuthUser } from '@/features/auth/selectors'
 import { useAppSelector } from '@/store/hooks'
 import { selectGlobalSearch } from '@/features/ui/selectors'
 import { selectActivePageId } from '@/features/pages/selectors'
@@ -13,11 +15,17 @@ import { BOARD_COLUMN_COUNT } from '@/utils/boardLayout'
 export default function DashboardPage() {
   const globalSearch = useAppSelector(selectGlobalSearch)
   const activePageId = useAppSelector(selectActivePageId)
+  const authUser = useAppSelector(selectAuthUser)
   const { data: settings } = useGetSettingsQuery()
   const { data: groups = [], isLoading: groupsLoading } = useGetBookmarkGroupsQuery()
   const { data: bookmarks = [], isLoading: bookmarksLoading } = useGetBookmarksQuery()
 
   const query = globalSearch.trim().toLowerCase()
+  const showClock = settings?.showClock !== false
+  const displayName =
+    authUser.givenName?.trim() ||
+    authUser.name.trim().split(/\s+/)[0] ||
+    'there'
 
   const boards = useMemo(() => {
     if (!activePageId) return []
@@ -58,21 +66,39 @@ export default function DashboardPage() {
 
   if (groupsLoading || bookmarksLoading || !activePageId) {
     return (
-      <div className="mx-auto flex w-full max-w-7xl items-start justify-center gap-5 px-2">
-        {Array.from({ length: BOARD_COLUMN_COUNT }).map((_, i) => (
-          <div key={i} className="flex w-full min-w-[280px] max-w-[340px] flex-1 flex-col gap-4">
-            <Skeleton className="h-40 bg-white/10" />
-          </div>
-        ))}
+      <div className="mx-auto flex w-full max-w-7xl flex-col">
+        {showClock ? (
+          <NewTabClock
+            hour12={(settings?.clockFormat ?? '12h') === '12h'}
+            showGreeting={settings?.showGreeting !== false}
+            name={displayName}
+          />
+        ) : null}
+        <div className="flex w-full items-start justify-center gap-5 px-2">
+          {Array.from({ length: BOARD_COLUMN_COUNT }).map((_, i) => (
+            <div key={i} className="flex w-full min-w-[280px] max-w-[340px] flex-1 flex-col gap-4">
+              <Skeleton className="h-40 bg-white/10" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
-    <BoardCanvas
-      pageId={activePageId}
-      boards={boards}
-      boardLayout={settings?.boardLayout ?? 'kanban'}
-    />
+    <div className="mx-auto flex w-full max-w-7xl flex-col">
+      {showClock ? (
+        <NewTabClock
+          hour12={(settings?.clockFormat ?? '12h') === '12h'}
+          showGreeting={settings?.showGreeting !== false}
+          name={displayName}
+        />
+      ) : null}
+      <BoardCanvas
+        pageId={activePageId}
+        boards={boards}
+        boardLayout={settings?.boardLayout ?? 'kanban'}
+      />
+    </div>
   )
 }

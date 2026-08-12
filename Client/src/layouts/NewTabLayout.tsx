@@ -26,8 +26,8 @@ import { useGetPagesQuery } from '@/features/pages/pageApi'
 import { selectActivePageId } from '@/features/pages/selectors'
 import { setActivePageId } from '@/features/pages/slice'
 import { useUpdateSettingsMutation } from '@/features/settings/settingsApi'
+import { PetField } from '@/components/pets/PetField'
 import { cn } from '@/utils/cn'
-import { formatSyncTimeShort, getLastSyncMeta } from '@/utils/syncMeta'
 
 /** Minimal New Tab shell: background, page tabs or dock, right rail. */
 export function NewTabLayout() {
@@ -43,20 +43,52 @@ export function NewTabLayout() {
   const [bgOpen, setBgOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [addPageOpen, setAddPageOpen] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
   const searchWrapRef = useRef<HTMLDivElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   const isHomeRoute = location.pathname === '/' || location.pathname === ''
   const isDockView = (settings?.tabView ?? 'default') === 'dock'
-  const isNeumorph = (settings?.uiStyle ?? 'glass') === 'neumorph'
+  const uiStyle = settings?.uiStyle ?? 'glass'
+  const isOpaqueStyle = uiStyle !== 'glass'
+  const isClay = uiStyle === 'clay'
+  const isBrutal = uiStyle === 'brutal'
+  const opaqueTextClass = isBrutal
+    ? 'text-[var(--brutal-ink)]'
+    : isClay
+      ? 'text-[var(--clay-text)]'
+      : 'text-[var(--neu-text)]'
+  const opaqueMutedClass = isBrutal
+    ? 'placeholder:text-[var(--brutal-muted)]'
+    : isClay
+      ? 'placeholder:text-[var(--clay-muted)]'
+      : 'placeholder:text-[var(--neu-muted)]'
+  const opaqueBgClass = isBrutal
+    ? 'bg-[var(--brutal-surface,#f4f1ea)]'
+    : isClay
+      ? 'bg-[var(--clay-surface,#cfd9ea)]'
+      : 'bg-[var(--neu-surface,#2a2a2e)]'
+  const opaqueOverlayClass = isBrutal
+    ? 'bg-[var(--brutal-surface)]/72'
+    : isClay
+      ? 'bg-[var(--clay-surface)]/72'
+      : 'bg-[var(--neu-surface)]/72'
   const showResults = searchOpen && globalSearch.trim().length > 0
-  const lastSyncMeta = !authUser.isGuest ? getLastSyncMeta() : null
-  const lastSyncLabel =
-    lastSyncMeta != null ? `Synced ${formatSyncTimeShort(lastSyncMeta.at)}` : null
   const isMac =
     typeof navigator !== 'undefined' &&
     /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
   const searchShortcutLabel = isMac ? 'Search (⌘K)' : 'Search (Ctrl+K)'
+  const searchMotion = reducedMotion
+    ? { duration: 0.01 }
+    : { duration: 0.2, ease: 'easeOut' as const }
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setReducedMotion(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   useEffect(() => {
     if (!pages.length) return
@@ -127,8 +159,8 @@ export function NewTabLayout() {
         ref={searchInputRef}
         containerClassName="w-full"
         className={
-          isNeumorph
-            ? 'neu-search border-transparent text-[var(--neu-text)] placeholder:text-[var(--neu-muted)]'
+          isOpaqueStyle
+            ? cn('neu-search border-transparent', opaqueTextClass, opaqueMutedClass)
             : 'border-white/15 bg-black/40 text-white placeholder:text-white/40'
         }
         placeholder="Search boards and links…"
@@ -144,11 +176,16 @@ export function NewTabLayout() {
   )
 
   return (
-    <div className={cn('relative min-h-screen overflow-x-hidden', isNeumorph ? 'text-[var(--neu-text)]' : 'text-white')}>
+    <div
+      className={cn(
+        'relative min-h-screen overflow-x-hidden',
+        isOpaqueStyle ? opaqueTextClass : 'text-white',
+      )}
+    >
       <div
         className={cn(
           'pointer-events-none fixed inset-0 z-0',
-          isNeumorph ? 'bg-[var(--neu-surface,#2a2a2e)]' : 'bg-[#0a0a0a]',
+          isOpaqueStyle ? opaqueBgClass : 'bg-[#0a0a0a]',
         )}
         style={
           backgroundImage
@@ -157,7 +194,7 @@ export function NewTabLayout() {
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
               }
-            : isNeumorph
+            : isOpaqueStyle
               ? undefined
               : {
                   backgroundImage:
@@ -168,9 +205,9 @@ export function NewTabLayout() {
       <div
         className={cn(
           'pointer-events-none fixed inset-0 z-0',
-          isNeumorph
+          isOpaqueStyle
             ? backgroundImage
-              ? 'bg-[var(--neu-surface)]/72'
+              ? opaqueOverlayClass
               : 'bg-transparent'
             : 'bg-gradient-to-b from-black/55 via-black/25 to-black/60',
         )}
@@ -180,7 +217,7 @@ export function NewTabLayout() {
         <header
           className={cn(
             'neu-topbar relative z-20 flex items-center gap-2 px-4 py-3',
-            !isNeumorph && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
+            !isOpaqueStyle && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
           )}
         >
           <div className="page-tab-strip flex max-w-[70vw] items-center gap-2 overflow-x-auto">
@@ -208,18 +245,61 @@ export function NewTabLayout() {
           >
             <Plus className="h-4 w-4" />
           </Button>
-          {searchOpen ? searchField : null}
+          <AnimatePresence initial={false}>
+            {searchOpen ? (
+              <motion.div
+                key="tabs-search"
+                className="min-w-0 max-w-sm flex-1 overflow-hidden"
+                initial={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, width: 0, x: -8 }
+                }
+                animate={
+                  reducedMotion
+                    ? { opacity: 1 }
+                    : { opacity: 1, width: 'auto', x: 0 }
+                }
+                exit={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, width: 0, x: -8 }
+                }
+                transition={searchMotion}
+              >
+                {searchField}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </header>
-      ) : searchOpen ? (
-        <header
-          className={cn(
-            'neu-topbar relative z-20 flex items-center gap-2 px-4 py-3',
-            !isNeumorph && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
-          )}
-        >
-          {searchField}
-        </header>
-      ) : null}
+      ) : (
+        <AnimatePresence initial={false}>
+          {searchOpen ? (
+            <motion.header
+              key="dock-search"
+              className={cn(
+                'neu-topbar relative z-20 flex items-center gap-2 px-4 py-3',
+                !isOpaqueStyle && 'border-b border-white/10 bg-black/50 backdrop-blur-md',
+              )}
+              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={searchMotion}
+            >
+              {searchField}
+              <button
+                type="button"
+                className="glass-rail-btn ml-auto shrink-0"
+                title={searchShortcutLabel}
+                data-active={searchOpen}
+                onClick={() => setSearchOpen((v) => !v)}
+              >
+                <Search className="h-4 w-4 translate-x-[1px] translate-y-[2px]" />
+              </button>
+            </motion.header>
+          ) : null}
+        </AnimatePresence>
+      )}
 
       {!isDockView ? (
         <aside className="fixed right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col gap-3">
@@ -230,7 +310,7 @@ export function NewTabLayout() {
             data-active={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4 translate-x-[1px] translate-y-[2px]" />
           </button>
           <NavLink
             to="/todos"
@@ -272,7 +352,7 @@ export function NewTabLayout() {
             )}
           </NavLink>
         </aside>
-      ) : (
+      ) : !searchOpen ? (
         <button
           type="button"
           className="glass-rail-btn fixed right-4 top-4 z-30"
@@ -280,9 +360,9 @@ export function NewTabLayout() {
           data-active={searchOpen}
           onClick={() => setSearchOpen((v) => !v)}
         >
-          <Search className="h-4 w-4" />
+          <Search className="h-4 w-4 translate-x-[1px] translate-y-[2px]" />
         </button>
-      )}
+      ) : null}
 
       <div className="fixed bottom-5 left-5 z-30 flex flex-col items-start gap-2">
         
@@ -294,14 +374,6 @@ export function NewTabLayout() {
         >
           <ImageIcon className="h-4 w-4" />
         </button>
-      </div>
-
-      <div className="fixed bottom-5 right-5 z-30 flex flex-col items-start gap-2">
-        {lastSyncLabel ? (
-          <p className="last-sync-label px-1 text-xs text-white/70" title={lastSyncLabel}>
-            {lastSyncLabel}
-          </p>
-        ) : null}
       </div>
 
       {isDockView ? (
@@ -346,6 +418,12 @@ export function NewTabLayout() {
         onBackgroundChange={setBackgroundImage}
       />
       <AddPageDialog open={addPageOpen} onOpenChange={setAddPageOpen} />
+      {settings?.showPet ? (
+        <PetField
+          defaultType={settings.petType ?? 'cat'}
+          size={settings.petSize ?? 'medium'}
+        />
+      ) : null}
     </div>
   )
 }

@@ -83,7 +83,7 @@ interface DatePickerProps {
   className?: string
 }
 
-/** Themed date picker (glass / neumorph) replacing native input[type=date]. */
+/** Themed date picker (glass / neumorph / clay / brutal) replacing native input[type=date]. */
 export function DatePicker({
   id,
   value,

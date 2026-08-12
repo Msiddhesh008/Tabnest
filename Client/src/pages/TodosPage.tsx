@@ -15,6 +15,7 @@ import {
   useDeleteTodoMutation,
   useGetTodosQuery,
   useToggleTodoCompleteMutation,
+  useUpdateTodoMutation,
 } from '@/features/todos/todoApi'
 import { useGetSettingsQuery } from '@/features/settings/settingsApi'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
@@ -33,6 +34,7 @@ export default function TodosPage() {
   const { data: settings } = useGetSettingsQuery()
   const { data: todos = [], isLoading } = useGetTodosQuery()
   const [toggleTodo] = useToggleTodoCompleteMutation()
+  const [updateTodo] = useUpdateTodoMutation()
   const [deleteTodo, deleteState] = useDeleteTodoMutation()
 
   const todoView = settings?.todoView ?? 'list'
@@ -125,6 +127,9 @@ export default function TodosPage() {
           onEdit={openEdit}
           onDelete={setDeleteId}
           onAddInQuadrant={openCreate}
+          onMoveToQuadrant={(todoId, urgent, important) => {
+            void updateTodo({ id: todoId, urgent, important })
+          }}
         />
       ) : filtered.length === 0 ? (
         <EmptyState

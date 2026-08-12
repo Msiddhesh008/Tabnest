@@ -18,6 +18,7 @@ import { setGlobalSearch } from '@/features/ui/slice'
 import { useUpdateSettingsMutation } from '@/features/settings/settingsApi'
 import { useAppDispatch } from '@/store/hooks'
 import { cn } from '@/utils/cn'
+import { stripHtml } from '@/utils/stripHtml'
 
 const PER_SECTION = 8
 
@@ -133,15 +134,18 @@ export function SearchResults({ query, onClose, className }: SearchResultsProps)
       .filter(
         (n) =>
           n.title.toLowerCase().includes(q) ||
-          n.content.toLowerCase().includes(q),
+          stripHtml(n.content).toLowerCase().includes(q),
       )
       .slice(0, PER_SECTION)
-      .map((n) => ({
-        id: n.id,
-        kind: 'note' as const,
-        title: n.title || 'Untitled note',
-        meta: n.content.slice(0, 48) || undefined,
-      }))
+      .map((n) => {
+        const plain = stripHtml(n.content)
+        return {
+          id: n.id,
+          kind: 'note' as const,
+          title: n.title || 'Untitled note',
+          meta: plain.slice(0, 48) || undefined,
+        }
+      })
 
     const eventHits: SearchHit[] = events
       .filter(
@@ -185,7 +189,7 @@ export function SearchResults({ query, onClose, className }: SearchResultsProps)
         return
       }
       if (hit.kind === 'note') {
-        navigate('/notes')
+        navigate(`/notes/${hit.id}`)
         clearAndClose()
         return
       }

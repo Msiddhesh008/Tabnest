@@ -13,6 +13,9 @@ const badgeVariants = cva(
         success: 'border-transparent bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
         warning: 'border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-300',
         danger: 'border-transparent bg-rose-500/15 text-rose-700 dark:text-rose-300',
+        /** Neutral chip — readable on glass dark and neu light */
+        muted:
+          'border-transparent bg-slate-500/20 text-slate-800 dark:bg-slate-400/25 dark:text-slate-200',
       },
     },
     defaultVariants: {
@@ -26,7 +29,13 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />
+  return (
+    <div
+      data-badge={variant ?? 'default'}
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    />
+  )
 }
 
 export { Badge, badgeVariants }

@@ -12,11 +12,19 @@ export type DockSize = 'small' | 'medium' | 'large'
 
 export type BoardLayoutMode = 'kanban' | 'folder'
 
-/** Surface style: current glass look, or soft neumorphism. */
-export type UiStyle = 'glass' | 'neumorph'
+/** Surface style: glass (default), soft neumorphism, claymorphism, or neo-brutalism. */
+export type UiStyle = 'glass' | 'neumorph' | 'clay' | 'brutal'
 
 /** Todos page layout: simple list or Eisenhower matrix. */
 export type TodoViewMode = 'list' | 'matrix'
+
+/** New Tab clock hour cycle. */
+export type ClockFormat = '12h' | '24h'
+
+/** VS Code Pets–style companion on the bottom stage. */
+export type PetType = 'cat' | 'dog' | 'duck' | 'bug' | 'crab' | 'penguin'
+
+export type PetSize = 'small' | 'medium'
 
 export interface ListItem {
   id: string
@@ -98,6 +106,11 @@ export interface AppSettings {
   dashboardLayout: 'grid' | 'compact'
   uiStyle: UiStyle
   todoView: TodoViewMode
+  showClock: boolean
+  clockFormat: ClockFormat
+  showPet: boolean
+  petType: PetType
+  petSize: PetSize
   showBookmarksWidget: boolean
   showTodosWidget: boolean
   showNotesWidget: boolean

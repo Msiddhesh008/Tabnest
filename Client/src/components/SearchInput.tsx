@@ -12,7 +12,12 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   function SearchInput({ className, containerClassName, ...props }, ref) {
     return (
       <div className={cn('relative', containerClassName)}>
-        <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <span className="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center">
+          <Search
+            className="block h-4 w-4 shrink-0 translate-x-[1px] translate-y-[2px] text-muted-foreground"
+            aria-hidden
+          />
+        </span>
         <Input
           ref={ref}
           className={cn(

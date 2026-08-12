@@ -1,4 +1,5 @@
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import type { HTMLAttributes } from 'react'
+import { GripVertical, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -16,6 +17,9 @@ interface TodoRowProps {
   todo: Todo
   compact?: boolean
   showMatrixBadges?: boolean
+  isDragging?: boolean
+  /** When set, shows a grip handle for matrix drag-and-drop. */
+  dragHandleProps?: HTMLAttributes<HTMLButtonElement>
   onToggle: (id: string) => void
   onEdit: (todo: Todo) => void
   onDelete: (todo: Todo) => void
@@ -24,7 +28,7 @@ interface TodoRowProps {
 function priorityVariant(priority: Todo['priority']) {
   if (priority === 'high') return 'danger' as const
   if (priority === 'medium') return 'warning' as const
-  return 'secondary' as const
+  return 'muted' as const
 }
 
 /** Single todo row with checkbox, badges, and edit/delete menu. */
@@ -32,6 +36,8 @@ export function TodoRow({
   todo,
   compact = false,
   showMatrixBadges = false,
+  isDragging = false,
+  dragHandleProps,
   onToggle,
   onEdit,
   onDelete,
@@ -39,10 +45,22 @@ export function TodoRow({
   return (
     <div
       className={cn(
-        'flex items-center gap-3',
-        compact ? 'px-2 py-2' : 'px-4 py-3',
+        'flex items-center gap-2',
+        compact ? 'px-2 py-2' : 'gap-3 px-4 py-3',
+        isDragging && 'opacity-60',
       )}
     >
+      {dragHandleProps ? (
+        <button
+          type="button"
+          className="glass-icon-btn h-7 w-7 shrink-0 cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+          title="Drag to another quadrant"
+          aria-label={`Drag ${todo.title}`}
+          {...dragHandleProps}
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      ) : null}
       <Checkbox
         checked={todo.completed}
         onCheckedChange={() => onToggle(todo.id)}

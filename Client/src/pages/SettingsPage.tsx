@@ -1,5 +1,13 @@
 import { useRef, useState } from 'react'
-import { CloudDownload, CloudUpload, Download, ImagePlus, Trash2, Upload } from 'lucide-react'
+import {
+  CloudDownload,
+  CloudUpload,
+  Download,
+  HardDrive,
+  ImagePlus,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { GlassPanel } from '@/components/boards/GlassPanel'
 import { BackgroundPickerDialog } from '@/components/boards/BackgroundPickerDialog'
@@ -34,6 +42,11 @@ import {
 } from '@/features/auth/slice'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { StorageService } from '@/services/storage/storage.service'
+import {
+  backupToDrive,
+  getDriveBackupMeta,
+  restoreFromDrive,
+} from '@/services/driveBackup'
 import { pullCloudToLocal, pushLocalToCloud } from '@/services/cloudSync'
 import { signInWithGoogle, signOutLocal, hasChromeIdentity } from '@/services/googleAuth'
 import { isAdminEmail } from '@/utils/admin'
@@ -48,7 +61,10 @@ import {
 import type {
   AccentMode,
   BoardLayoutMode,
+  ClockFormat,
   DockSize,
+  PetSize,
+  PetType,
   TabViewMode,
   ThemeMode,
   TodoViewMode,
@@ -85,6 +101,11 @@ export default function SettingsPage() {
   const [importing, setImporting] = useState(false)
   const [pendingImport, setPendingImport] = useState<unknown | null>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
+  const [driveBackingUp, setDriveBackingUp] = useState(false)
+  const [driveRestoring, setDriveRestoring] = useState(false)
+  const [pendingDriveRestore, setPendingDriveRestore] = useState(false)
+  const [driveMessage, setDriveMessage] = useState<string | null>(null)
+  const [driveMeta, setDriveMeta] = useState(() => getDriveBackupMeta())
   const [syncing, setSyncing] = useState(false)
   const [restoring, setRestoring] = useState(false)
   const [pendingRestore, setPendingRestore] = useState(false)
@@ -151,6 +172,37 @@ export default function SettingsPage() {
     } catch (error) {
       setBackupError(error instanceof Error ? error.message : 'Import failed')
       setImporting(false)
+    }
+  }
+
+  const onBackupToDrive = async () => {
+    setBackupError(null)
+    setDriveMessage(null)
+    setDriveBackingUp(true)
+    try {
+      const meta = await backupToDrive()
+      setDriveMeta(meta)
+      setDriveMessage('Saved to Google Drive as tabnest-backup.json')
+    } catch (error) {
+      setBackupError(error instanceof Error ? error.message : 'Drive backup failed')
+    } finally {
+      setDriveBackingUp(false)
+    }
+  }
+
+  const confirmRestoreFromDrive = async () => {
+    setDriveRestoring(true)
+    setBackupError(null)
+    setDriveMessage(null)
+    try {
+      await restoreFromDrive()
+      setDriveMeta(getDriveBackupMeta())
+      setPendingDriveRestore(false)
+      window.location.reload()
+    } catch (error) {
+      setBackupError(error instanceof Error ? error.message : 'Drive restore failed')
+      setDriveRestoring(false)
+      setPendingDriveRestore(false)
     }
   }
 
@@ -307,6 +359,9 @@ export default function SettingsPage() {
           </div>
           <div className="mt-4 space-y-2">
             <Label>Accent color</Label>
+            <p className="text-xs text-muted-foreground">
+              Also tints Claymorphism and Neo-brutalism surfaces when those UI styles are selected.
+            </p>
             <div className="flex flex-wrap gap-2">
               {(ACCENTS.includes(settings.accentColor)
                 ? ACCENTS
@@ -423,19 +478,126 @@ export default function SettingsPage() {
               </Select>
             </div>
           </div>
+          <div className="mt-4 space-y-2 sm:max-w-lg">
+            <Label>UI style</Label>
+            <Select
+              value={settings.uiStyle ?? 'glass'}
+              onValueChange={(value) => void updateSettings({ uiStyle: value as UiStyle })}
+              disabled={saving}
+            >
+              <SelectTrigger className="glass-panel">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="glass-panel">
+                <SelectItem value="glass">Glass</SelectItem>
+                <SelectItem value="neumorph">Neumorphism</SelectItem>
+                <SelectItem value="clay">Claymorphism</SelectItem>
+                <SelectItem value="brutal">Neo-brutalism</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Glass is frosted. Neumorph is soft emboss. Clay is pastel clay. Neo-brutalism uses hard
+              borders and offset shadows — Accent color tints clay and brutal surfaces.
+            </p>
+          </div>
           <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/30 px-3 py-3 sm:max-w-lg">
             <div>
-              <Label htmlFor="ui-style-neu">Neumorphism</Label>
+              <Label htmlFor="show-clock">Show clock</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Soft embossed surfaces. Turns off anytime — glass stays default.
+                Large digital clock on the New Tab home.
               </p>
             </div>
             <Switch
-              id="ui-style-neu"
-              checked={(settings.uiStyle ?? 'glass') === 'neumorph'}
-              onCheckedChange={(checked) =>
-                void updateSettings({ uiStyle: (checked ? 'neumorph' : 'glass') as UiStyle })
-              }
+              id="show-clock"
+              checked={settings.showClock !== false}
+              onCheckedChange={(checked) => void updateSettings({ showClock: checked })}
+              disabled={saving}
+            />
+          </div>
+          {settings.showClock !== false ? (
+            <div className="mt-4 space-y-2 sm:max-w-lg">
+              <Label>Clock format</Label>
+              <Select
+                value={settings.clockFormat ?? '12h'}
+                onValueChange={(value) =>
+                  void updateSettings({ clockFormat: value as ClockFormat })
+                }
+              >
+                <SelectTrigger className="glass-panel">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="glass-panel">
+                  <SelectItem value="12h">12-hour</SelectItem>
+                  <SelectItem value="24h">24-hour</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/30 px-3 py-3 sm:max-w-lg">
+            <div>
+              <Label htmlFor="show-pet">Virtual pets</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Walk along the bottom of your New Tab (VS Code Pets–style).
+              </p>
+            </div>
+            <Switch
+              id="show-pet"
+              checked={settings.showPet === true}
+              onCheckedChange={(checked) => void updateSettings({ showPet: checked })}
+              disabled={saving}
+            />
+          </div>
+          {settings.showPet === true ? (
+            <div className="mt-4 grid max-w-lg gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Pet type</Label>
+                <Select
+                  value={settings.petType ?? 'cat'}
+                  onValueChange={(value) => void updateSettings({ petType: value as PetType })}
+                  disabled={saving}
+                >
+                  <SelectTrigger className="glass-panel">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="glass-panel">
+                    <SelectItem value="cat">Cat</SelectItem>
+                    <SelectItem value="dog">Dog</SelectItem>
+                    <SelectItem value="duck">Duck</SelectItem>
+                    <SelectItem value="bug">Bug</SelectItem>
+                    <SelectItem value="crab">Crab</SelectItem>
+                    <SelectItem value="penguin">Penguin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Pet size</Label>
+                <Select
+                  value={settings.petSize ?? 'medium'}
+                  onValueChange={(value) => void updateSettings({ petSize: value as PetSize })}
+                  disabled={saving}
+                >
+                  <SelectTrigger className="glass-panel">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="glass-panel">
+                    <SelectItem value="small">Small</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          ) : null}
+          <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-black/30 px-3 py-3 sm:max-w-lg">
+            <div>
+              <Label htmlFor="show-greeting">Show greeting</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Good morning / afternoon / evening above the clock.
+              </p>
+            </div>
+            <Switch
+              id="show-greeting"
+              checked={settings.showGreeting !== false}
+              onCheckedChange={(checked) => void updateSettings({ showGreeting: checked })}
               disabled={saving}
             />
           </div>
@@ -626,7 +788,8 @@ export default function SettingsPage() {
           <h2 className="text-base font-semibold">Backup & migrate</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Export all pages, boards, links, todos, notes, settings, and background to a JSON
-            file. Import it on another PC after loading the extension.
+            file. Import it on another PC after loading the extension. Drive backup talks to
+            Google directly — no Tabnest server required.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button onClick={() => void downloadBackup()} disabled={exporting}>
@@ -642,6 +805,24 @@ export default function SettingsPage() {
               <Upload className="h-4 w-4" />
               Import
             </Button>
+            <Button
+              variant="outline"
+              className="border-white/20 bg-black/30 text-white hover:bg-black/45"
+              onClick={() => void onBackupToDrive()}
+              disabled={driveBackingUp || driveRestoring}
+            >
+              <HardDrive className="h-4 w-4" />
+              {driveBackingUp ? 'Backing up…' : 'Backup to Drive'}
+            </Button>
+            <Button
+              variant="outline"
+              className="border-white/20 bg-black/30 text-white hover:bg-black/45"
+              onClick={() => setPendingDriveRestore(true)}
+              disabled={driveBackingUp || driveRestoring}
+            >
+              <HardDrive className="h-4 w-4" />
+              Restore from Drive
+            </Button>
             <input
               ref={fileInputRef}
               type="file"
@@ -654,8 +835,14 @@ export default function SettingsPage() {
               }}
             />
           </div>
+          {driveMeta ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Last Drive backup: {formatSyncTime(driveMeta.at)}
+            </p>
+          ) : null}
+          {driveMessage ? <p className="mt-3 text-sm text-emerald-300">{driveMessage}</p> : null}
           {backupError ? (
-            <p className="mt-3 text-sm text-red-300">{backupError}</p>
+            <p className="mt-3 text-sm text-red-300 whitespace-pre-wrap">{backupError}</p>
           ) : null}
         </GlassPanel>
       </div>
@@ -678,6 +865,18 @@ export default function SettingsPage() {
           if (!open && !importing) setPendingImport(null)
         }}
         onConfirm={() => void confirmImport()}
+      />
+
+      <ConfirmDialog
+        open={pendingDriveRestore}
+        title="Restore from Google Drive?"
+        description="This replaces all local pages, boards, todos, notes, settings, and background with tabnest-backup.json from your Drive."
+        confirmLabel="Restore"
+        loading={driveRestoring}
+        onOpenChange={(open) => {
+          if (!open && !driveRestoring) setPendingDriveRestore(false)
+        }}
+        onConfirm={() => void confirmRestoreFromDrive()}
       />
 
       <ConfirmDialog
